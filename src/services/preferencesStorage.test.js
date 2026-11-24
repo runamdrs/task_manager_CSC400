@@ -22,6 +22,7 @@ describe('preferencesStorage', () => {
 
   it('defaults to a Sunday start for a new user', () => {
     expect(loadPreferences().firstDayOfWeek).toBe('sunday');
+    expect(loadPreferences().theme).toBe('light');
   });
 
   it('round-trips the saved first day of the week', () => {
@@ -29,11 +30,21 @@ describe('preferencesStorage', () => {
     expect(loadPreferences().firstDayOfWeek).toBe('monday');
   });
 
+  it('round-trips the saved theme', () => {
+    savePreferences({ firstDayOfWeek: 'sunday', theme: 'dark' });
+    expect(loadPreferences().theme).toBe('dark');
+  });
+
   it('falls back to Sunday for invalid or corrupted data', () => {
-    localStorage.setItem('smartprep-preferences', JSON.stringify({ firstDayOfWeek: 'friday' }));
+    localStorage.setItem(
+      'smartprep-preferences',
+      JSON.stringify({ firstDayOfWeek: 'friday', theme: 'sepia' })
+    );
     expect(loadPreferences().firstDayOfWeek).toBe('sunday');
+    expect(loadPreferences().theme).toBe('light');
 
     localStorage.setItem('smartprep-preferences', '{not json');
     expect(loadPreferences().firstDayOfWeek).toBe('sunday');
+    expect(loadPreferences().theme).toBe('light');
   });
 });

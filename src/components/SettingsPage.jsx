@@ -11,6 +11,11 @@ const FIRST_DAY_OPTIONS = [
   { value: 'sunday', label: 'Sunday' },
 ];
 
+const THEME_OPTIONS = [
+  { value: 'light', label: 'Light mode' },
+  { value: 'dark', label: 'Dark mode' },
+];
+
 function CalendarIcon() {
   return (
     <svg
@@ -34,6 +39,9 @@ function SettingsPage({
   language,
   languageError,
   onLanguageChange,
+  theme,
+  onThemeChange,
+  preferenceError,
   firstDayOfWeek,
   onFirstDayOfWeekChange,
 }) {
@@ -44,7 +52,7 @@ function SettingsPage({
       <header className="settings-header">
         <h1 className="settings-title">{t('Settings')}</h1>
         <p className="settings-subtitle">
-          {t('Choose your language and personalize SmartPrep.')}
+          {t('Choose your language, theme, and calendar preferences.')}
         </p>
       </header>
 
@@ -58,7 +66,7 @@ function SettingsPage({
               {t('Preferences')}
             </h2>
             <p className="settings-card-subtitle">
-              {t('Choose the language used throughout SmartPrep.')}
+              {t('Customize your language, appearance, and calendar preferences.')}
             </p>
           </div>
         </div>
@@ -77,6 +85,36 @@ function SettingsPage({
               <option key={value} value={value}>{t(label)}</option>
             ))}
           </select>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row-copy">
+            <p id="theme-label" className="settings-row-label">
+              {t('Appearance')}
+            </p>
+            <p id="theme-description" className="settings-row-description">
+              {t('Choose light or dark mode for SmartPrep.')}
+            </p>
+          </div>
+          <div
+            className="settings-segmented"
+            role="radiogroup"
+            aria-labelledby="theme-label"
+            aria-describedby="theme-description"
+          >
+            {THEME_OPTIONS.map(({ value, label }) => (
+              <label key={value} className="settings-segment">
+                <input
+                  type="radio"
+                  name="theme"
+                  value={value}
+                  checked={theme === value}
+                  onChange={() => onThemeChange(value)}
+                />
+                <span>{t(label)}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         <div className="settings-row">
@@ -111,6 +149,11 @@ function SettingsPage({
         {languageError && (
           <p className="mp-error" role="alert">
             {t('Language preference could not be saved: {error}', { error: languageError })}
+          </p>
+        )}
+        {preferenceError && (
+          <p className="mp-error" role="alert">
+            {t('Preference could not be saved: {error}', { error: preferenceError })}
           </p>
         )}
       </section>

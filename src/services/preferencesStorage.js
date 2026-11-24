@@ -1,10 +1,11 @@
-// Persists app-wide user preferences (currently only the first day of the week).
+// Persists app-wide user preferences.
 
 const PREFERENCES_STORAGE_KEY = 'smartprep-preferences';
 
 export const FIRST_DAY_OPTIONS = ['sunday', 'monday'];
+export const THEME_OPTIONS = ['light', 'dark'];
 
-export const DEFAULT_PREFERENCES = { firstDayOfWeek: 'sunday' };
+export const DEFAULT_PREFERENCES = { firstDayOfWeek: 'sunday', theme: 'light' };
 
 /** Returns saved preferences, falling back to defaults for missing or invalid values. */
 export function loadPreferences() {
@@ -13,7 +14,10 @@ export function loadPreferences() {
     const firstDayOfWeek = FIRST_DAY_OPTIONS.includes(stored?.firstDayOfWeek)
       ? stored.firstDayOfWeek
       : DEFAULT_PREFERENCES.firstDayOfWeek;
-    return { ...DEFAULT_PREFERENCES, firstDayOfWeek };
+    const theme = THEME_OPTIONS.includes(stored?.theme)
+      ? stored.theme
+      : DEFAULT_PREFERENCES.theme;
+    return { ...DEFAULT_PREFERENCES, firstDayOfWeek, theme };
   } catch {
     return { ...DEFAULT_PREFERENCES };
   }
