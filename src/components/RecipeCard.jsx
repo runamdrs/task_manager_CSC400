@@ -18,9 +18,8 @@ function MetaIcon({ children }) {
 function RecipeCard({
   recipe,
   plannedCount = 0,
-  selectionMode = false,
   onView,
-  onChooseRecipe,
+  onAddToPlan,
 }) {
   const { t } = useTranslation();
   const totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
@@ -76,19 +75,13 @@ function RecipeCard({
           <button type="button" className="recipe-btn-secondary" onClick={() => onView(recipe.id)}>
             {t('View Recipe')}
           </button>
-          {selectionMode ? (
-            <button
-              type="button"
-              className="recipe-btn-primary"
-              onClick={() => onChooseRecipe(recipe.id)}
-            >
-              {t('Select recipe')}
-            </button>
-          ) : (
-            <button type="button" className="recipe-btn-primary" disabled title={t('Coming soon')}>
-              {t('Add to Plan')}
-            </button>
-          )}
+          <button
+            type="button"
+            className="recipe-btn-primary"
+            onClick={() => onAddToPlan(recipe.id)}
+          >
+            {t('Add to Plan')}
+          </button>
         </div>
         {plannedCount > 0 && (
           <p className="recipe-planned-count">

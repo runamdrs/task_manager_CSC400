@@ -1,63 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
-
-const QUANTITY_PATTERN = /^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?=\s|$)/;
-const COMMON_FRACTIONS = [
-  { value: 1 / 8, label: '1/8' },
-  { value: 1 / 6, label: '1/6' },
-  { value: 1 / 4, label: '1/4' },
-  { value: 1 / 3, label: '1/3' },
-  { value: 3 / 8, label: '3/8' },
-  { value: 1 / 2, label: '1/2' },
-  { value: 5 / 8, label: '5/8' },
-  { value: 2 / 3, label: '2/3' },
-  { value: 3 / 4, label: '3/4' },
-  { value: 7 / 8, label: '7/8' },
-];
-
-function parseQuantity(quantity) {
-  if (quantity.includes(' ')) {
-    const [whole, fraction] = quantity.split(' ');
-    const [numerator, denominator] = fraction.split('/').map(Number);
-    return Number(whole) + numerator / denominator;
-  }
-
-  if (quantity.includes('/')) {
-    const [numerator, denominator] = quantity.split('/').map(Number);
-    return numerator / denominator;
-  }
-
-  return Number(quantity);
-}
-
-function formatQuantity(value) {
-  const whole = Math.floor(value);
-  const fraction = value - whole;
-  const nearestFraction = COMMON_FRACTIONS.find(
-    ({ value: fractionValue }) => Math.abs(fraction - fractionValue) < 0.02
-  );
-
-  if (!nearestFraction) {
-    return Number(value.toFixed(2)).toString();
-  }
-
-  if (whole === 0) {
-    return nearestFraction.label;
-  }
-
-  return `${whole} ${nearestFraction.label}`;
-}
-
-function scaleIngredientAmount(amount, originalServings, servings) {
-  const match = amount.match(QUANTITY_PATTERN);
-
-  if (!match || servings === originalServings) {
-    return amount;
-  }
-
-  const scaledQuantity = parseQuantity(match[1]) * (servings / originalServings);
-  return `${formatQuantity(scaledQuantity)}${amount.slice(match[0].length)}`;
-}
+import { scaleQuantityText } from '../utils/quantityParser.js';
 
 function StatIcon({ children }) {
   return (
@@ -79,9 +22,7 @@ function StatIcon({ children }) {
 function RecipeDetail({
   recipe,
   onBack,
-  selectionMode = false,
-  onChooseRecipe,
-  onCancelRecipeSelection,
+  onAddToPlan,
 }) {
   const { t } = useTranslation();
   const totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
@@ -117,15 +58,6 @@ function RecipeDetail({
       <button type="button" className="recipe-back-link" onClick={onBack}>
         {t('← Back to Recipes')}
       </button>
-      {selectionMode && (
-        <button
-          type="button"
-          className="recipe-cancel-selection"
-          onClick={onCancelRecipeSelection}
-        >
-          {t('Cancel selection')}
-        </button>
-      )}
 
       <section className="recipe-detail-hero">
         <div className="recipe-detail-image">
@@ -187,19 +119,13 @@ function RecipeDetail({
             </div>
           </dl>
 
-          {selectionMode ? (
-            <button
-              type="button"
-              className="recipe-btn-primary recipe-add-to-plan"
-              onClick={() => onChooseRecipe(recipe.id)}
-            >
-              {t('Select recipe')}
-            </button>
-          ) : (
-            <button type="button" className="recipe-btn-primary recipe-add-to-plan" disabled title={t('Coming soon')}>
-              {t('Add to Meal Plan')}
-            </button>
-          )}
+          <button
+            type="button"
+            className="recipe-btn-primary recipe-add-to-plan"
+            onClick={() => onAddToPlan(recipe.id)}
+          >
+            {t('Add to Meal Plan')}
+          </button>
         </div>
       </section>
 
@@ -230,7 +156,7 @@ function RecipeDetail({
                   />
                   <span className="recipe-ingredient-name">{ingredient.name}</span>
                   <span className="recipe-ingredient-amount">
-                    {scaleIngredientAmount(ingredient.amount, recipe.servings, servings)}
+                    {scaleQuantityText(ingredient.amount, servings / recipe.servings)}
                   </span>
                 </label>
               </li>

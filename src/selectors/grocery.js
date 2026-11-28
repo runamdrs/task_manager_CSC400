@@ -2,6 +2,7 @@
 // Shared by the Dashboard now and intended for the Grocery List page.
 
 import { getPurchaseKey } from '../services/groceryStorage.js';
+import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
 import { fromDateKey, getWeekDateKeys } from '../utils/dates.js';
 import {
   isRequirementCovered,
@@ -9,7 +10,7 @@ import {
   summarizeQuantities,
 } from '../utils/ingredientQuantities.js';
 
-export const MEAL_CATEGORIES = ['Breakfast', 'Lunch', 'Dinner'];
+export { MEAL_CATEGORIES };
 
 export function indexRecipes(recipes) {
   return new Map(recipes.map((recipe) => [recipe.id, recipe]));
