@@ -1,10 +1,8 @@
 import { useMemo } from 'react';
-import { RECIPES } from '../data/recipes.js';
 import { useTranslation } from '../i18n/useTranslation.js';
 import {
   MEAL_CATEGORIES,
   getTodayPrep,
-  indexRecipes,
 } from '../selectors/grocery.js';
 import { getWeekdayName } from '../utils/dates.js';
 import TaskForm from './TaskForm.jsx';
@@ -286,6 +284,8 @@ function TodayPrepCard({ prep, purchaseWeekKey, recipesById, onToggleGroceryPurc
 function DashboardPage({
   plannedMeals,
   weeklyGroceries,
+  recipesById,
+  recipeCount,
   todayKey,
   currentHour,
   onToggleGroceryPurchased,
@@ -312,7 +312,6 @@ function DashboardPage({
           ? t('Good evening!')
           : t('Good night!');
 
-  const recipesById = useMemo(() => indexRecipes(RECIPES), []);
   const todayPrep = useMemo(
     () => getTodayPrep(plannedMeals, recipesById, weeklyGroceries, todayKey),
     [plannedMeals, recipesById, weeklyGroceries, todayKey]
@@ -395,7 +394,7 @@ function DashboardPage({
           hint="Browse recipes"
           onNavigate={onNavigate}
         >
-          <p className="summary-value">{RECIPES.length}</p>
+          <p className="summary-value">{recipeCount}</p>
           <p className="summary-note">{t('Recipes in your library')}</p>
         </SummaryCard>
       </section>

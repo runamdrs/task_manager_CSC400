@@ -1,5 +1,6 @@
+import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
+
 export const MEALS_STORAGE_KEY = 'smartprep-meal-planner-meals';
-const MEAL_CATEGORIES = ['Breakfast', 'Lunch', 'Dinner'];
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function isValidDate(date) {

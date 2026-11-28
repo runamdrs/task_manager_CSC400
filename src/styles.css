@@ -275,37 +275,6 @@ body {
   font-weight: 700;
 }
 
-.recipe-selection-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-.recipe-selection-actions p {
-  max-width: 430px;
-  margin: 0;
-  color: #536258;
-  font-size: 13px;
-}
-
-.recipe-cancel-selection {
-  margin: 0 0 16px 12px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #4c765e;
-  font-family: Arial, sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.recipe-cancel-selection:hover {
-  color: #174735;
-  text-decoration: underline;
-}
-
 .recipe-add-btn:disabled,
 .recipe-btn-primary:disabled {
   cursor: not-allowed;
@@ -1195,6 +1164,10 @@ h2 {
   box-shadow: 0 22px 70px rgb(14 28 18 / 25%);
 }
 
+.recipe-form-modal {
+  width: min(100%, 760px);
+}
+
 .mp-confirm-dialog {
   width: min(100%, 420px);
   padding: 23px;
@@ -1268,6 +1241,7 @@ h2 {
 
 .mp-form-field input,
 .mp-form-field select,
+.mp-form-field textarea,
 .mp-ingredient-row input {
   width: 100%;
   min-width: 0;
@@ -1283,6 +1257,7 @@ h2 {
 
 .mp-form-field input:focus,
 .mp-form-field select:focus,
+.mp-form-field textarea:focus,
 .mp-ingredient-row input:focus {
   border-color: #6e957d;
   outline: 3px solid rgb(75 126 92 / 13%);
@@ -1301,6 +1276,61 @@ h2 {
 
 .mp-field-hint {
   margin: 3px 0 10px;
+}
+
+.recipe-instructions {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.recipe-total-time {
+  margin: -7px 0 0;
+  color: #536258;
+  font-size: 12px;
+}
+
+.recipe-total-time strong {
+  color: #174735;
+}
+
+.recipe-tag-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recipe-tag-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid #dfe4de;
+  border-radius: 7px;
+  background: #fff;
+  color: #465149;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.recipe-tag-option:hover {
+  border-color: #9ab4a1;
+}
+
+.recipe-tag-option:focus-within {
+  outline: 2px solid #4d8065;
+  outline-offset: 1px;
+}
+
+.recipe-tag-option input {
+  width: 15px;
+  min-height: 15px;
+  margin: 0;
+  accent-color: #35684b;
+}
+
+.mp-error ul {
+  margin: 0;
+  padding-left: 17px;
 }
 
 .mp-ingredients-fieldset {

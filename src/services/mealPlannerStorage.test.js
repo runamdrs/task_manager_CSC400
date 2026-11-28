@@ -37,6 +37,12 @@ describe('mealPlannerStorage', () => {
     expect(loadPlannedMeals()).toEqual([linkedMeal]);
   });
 
+  it('accepts Snack as a planned meal category', () => {
+    const snackMeal = { ...linkedMeal, category: 'Snack' };
+    savePlannedMeals([snackMeal]);
+    expect(loadPlannedMeals()).toEqual([snackMeal]);
+  });
+
   it('rejects invalid recipe references without losing the saved plan', () => {
     savePlannedMeals([linkedMeal]);
     expect(() => savePlannedMeals([{ ...linkedMeal, recipeId: {} }])).toThrow(

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { RECIPES } from '../data/recipes.js';
 import { useTranslation } from '../i18n/useTranslation.js';
+import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
 import RecipeCard from './RecipeCard.jsx';
 import RecipeDetail from './RecipeDetail.jsx';
+import RecipeFormModal from './RecipeFormModal.jsx';
 
 const PREP_LIMITS = {
   all: null,
@@ -53,13 +54,15 @@ function filterAndSortRecipes(recipes, filters) {
 }
 
 function RecipesPage({
+  recipes,
   plannedMeals,
-  recipeSelectionMode = false,
-  onChooseRecipe,
-  onCancelRecipeSelection,
+  recipeStorageError,
+  onAddToPlan,
+  onSaveRecipe,
 }) {
   const { t } = useTranslation();
   const [selectedRecipeId, setSelectedRecipeId] = useState(null);
+  const [isAddRecipeOpen, setIsAddRecipeOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [mealType, setMealType] = useState('all');
   const [prepTime, setPrepTime] = useState('all');
@@ -67,20 +70,20 @@ function RecipesPage({
   const [sortBy, setSortBy] = useState('name');
 
   const selectedRecipe = useMemo(
-    () => RECIPES.find((recipe) => recipe.id === selectedRecipeId) ?? null,
-    [selectedRecipeId]
+    () => recipes.find((recipe) => recipe.id === selectedRecipeId) ?? null,
+    [recipes, selectedRecipeId]
   );
 
   const visibleRecipes = useMemo(
     () =>
-      filterAndSortRecipes(RECIPES, {
+      filterAndSortRecipes(recipes, {
         search,
         mealType,
         prepTime,
         dietary,
         sortBy,
       }),
-    [search, mealType, prepTime, dietary, sortBy]
+    [recipes, search, mealType, prepTime, dietary, sortBy]
   );
 
   if (selectedRecipe) {
@@ -88,12 +91,7 @@ function RecipesPage({
       <RecipeDetail
         recipe={selectedRecipe}
         onBack={() => setSelectedRecipeId(null)}
-        selectionMode={recipeSelectionMode}
-        onChooseRecipe={(recipeId) => {
-          setSelectedRecipeId(null);
-          onChooseRecipe(recipeId);
-        }}
-        onCancelRecipeSelection={onCancelRecipeSelection}
+        onAddToPlan={onAddToPlan}
       />
     );
   }
@@ -106,23 +104,20 @@ function RecipesPage({
           <h1>{t('Recipes')}</h1>
           <p>{t('Find something delicious to make.')}</p>
         </div>
-        {recipeSelectionMode ? (
-          <div className="recipe-selection-actions">
-            <p>{t('Select a recipe for your meal. It will be added to the selected day and meal category.')}</p>
-            <button
-              type="button"
-              className="recipe-add-btn"
-              onClick={onCancelRecipeSelection}
-            >
-              {t('Cancel selection')}
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="recipe-add-btn" disabled title={t('Coming soon')}>
-            + {t('Add Recipe')}
-          </button>
-        )}
+        <button
+          type="button"
+          className="recipe-add-btn"
+          onClick={() => setIsAddRecipeOpen(true)}
+        >
+          + {t('Add Recipe')}
+        </button>
       </header>
+
+      {recipeStorageError && (
+        <div className="mp-error" role="alert">
+          {t('Saved recipes could not be loaded: {error}', { error: recipeStorageError })}
+        </div>
+      )}
 
       <section className="recipe-filters" aria-label={t('Search and filter recipes')}>
         <div className="recipe-search">
@@ -159,9 +154,9 @@ function RecipesPage({
             onChange={(event) => setMealType(event.target.value)}
           >
             <option value="all">{t('All')}</option>
-            <option value="Breakfast">{t('Breakfast')}</option>
-            <option value="Lunch">{t('Lunch')}</option>
-            <option value="Dinner">{t('Dinner')}</option>
+            {MEAL_CATEGORIES.map((category) => (
+              <option key={category} value={category}>{t(category)}</option>
+            ))}
           </select>
         </div>
 
@@ -220,13 +215,19 @@ function RecipesPage({
             <RecipeCard
               key={recipe.id}
               recipe={recipe}
-              selectionMode={recipeSelectionMode}
+              onAddToPlan={onAddToPlan}
               plannedCount={plannedMeals.filter((meal) => meal.recipeId === recipe.id).length}
               onView={setSelectedRecipeId}
-              onChooseRecipe={onChooseRecipe}
             />
           ))}
         </div>
+      )}
+
+      {isAddRecipeOpen && (
+        <RecipeFormModal
+          onClose={() => setIsAddRecipeOpen(false)}
+          onSave={onSaveRecipe}
+        />
       )}
     </div>
   );

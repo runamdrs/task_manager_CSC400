@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import MealFormModal from './MealFormModal.jsx';
+import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
 import {
   fromDateKey,
   getWeekDateKeys,
@@ -8,9 +9,6 @@ import {
 } from '../utils/dates.js';
 import { LOCALES } from '../i18n/translations.js';
 import { useTranslation } from '../i18n/useTranslation.js';
-import { createMealFromRecipe } from '../utils/recipeMeal.js';
-
-const MEAL_CATEGORIES = ['Breakfast', 'Lunch', 'Dinner'];
 
 function formatWeekRange(start, end, locale) {
   const startMonth = start.toLocaleDateString(locale, { month: 'long' });
@@ -114,9 +112,8 @@ function MealPlanner({
   onSaveMeal,
   onRemoveMeal,
   firstDayOfWeek,
-  onBrowseRecipes,
-  recipeSelection,
-  onRecipeApplied,
+  addToPlanRequest,
+  onAddToPlanRequestHandled,
   onNavigate,
 }) {
   const { t, language } = useTranslation();
@@ -126,7 +123,7 @@ function MealPlanner({
   const [modalState, setModalState] = useState(null);
   const [mealToRemove, setMealToRemove] = useState(null);
   const [actionError, setActionError] = useState('');
-  const appliedRecipeRequest = useRef(null);
+  const handledAddToPlanRequest = useRef(null);
 
   const weekDates = useMemo(
     () => getWeekDates(viewedDateKey, firstDayOfWeek, locale),
@@ -164,7 +161,7 @@ function MealPlanner({
     });
   }
 
-  const handleSaveMeal = useCallback((mealData, { keepOpen = false } = {}) => {
+  const handleSaveMeal = useCallback((mealData) => {
     const occupiedMeal = meals.find(
       (meal) =>
         meal.id !== mealData.id &&
@@ -188,87 +185,38 @@ function MealPlanner({
     }
     if (result.ok) {
       setActionError('');
-      setModalState((current) => {
-        if (!keepOpen || !current) return null;
-        return {
-          ...current,
-          meal: result.meal ?? mealData,
-          initialDate: mealData.date,
-          initialCategory: mealData.category,
-          occupiedMeal: null,
-          selectionError: null,
-        };
-      });
+      setViewedDateKey(mealData.date);
+      setModalState(null);
     }
     return result;
   }, [meals, onSaveMeal]);
 
-  function handleBrowseRecipes({ date, category }) {
-    setActionError('');
-    setModalState((current) =>
-      current
-        ? {
-            ...current,
-            selectionDate: date,
-            selectionCategory: category,
-            selectionError: null,
-          }
-        : current
-    );
-    onBrowseRecipes();
-  }
-
   useEffect(() => {
     if (
-      !recipeSelection ||
-      appliedRecipeRequest.current === recipeSelection.requestId
+      !addToPlanRequest ||
+      handledAddToPlanRequest.current === addToPlanRequest.requestId
     ) {
       return;
     }
 
-    appliedRecipeRequest.current = recipeSelection.requestId;
-    const recipe = recipes.find((item) => item.id === recipeSelection.recipeId);
-    if (!recipe || !modalState) {
-      setModalState((current) =>
-        current
-          ? {
-              ...current,
-              selectionError: { key: 'Selected recipe could not be found.' },
-            }
-          : current
-      );
-      onRecipeApplied(recipeSelection.requestId);
+    handledAddToPlanRequest.current = addToPlanRequest.requestId;
+    const recipe = recipes.find((item) => item.id === addToPlanRequest.recipeId);
+    if (!recipe) {
+      setActionError(t('Selected recipe could not be found.'));
+      onAddToPlanRequestHandled(addToPlanRequest.requestId);
       return;
     }
 
-    const mealData = createMealFromRecipe(
-      recipe,
-      modalState.selectionDate ?? modalState.meal?.date ?? modalState.initialDate,
-      modalState.selectionCategory ?? modalState.meal?.category ?? modalState.initialCategory,
-      modalState.meal?.id
-    );
-    const result = handleSaveMeal(mealData, { keepOpen: true });
-    if (!result.ok && result.error) {
-      setModalState((current) =>
-        current
-          ? {
-              ...current,
-              selectionError: {
-                key: 'Meal could not be saved: {error}',
-                values: { error: result.error },
-              },
-            }
-          : current
-      );
-    }
-    onRecipeApplied(recipeSelection.requestId);
-  }, [
-    handleSaveMeal,
-    modalState,
-    onRecipeApplied,
-    recipeSelection,
-    recipes,
-  ]);
+    setActionError('');
+    setModalState({
+      meal: null,
+      initialDate: toDateKey(new Date()),
+      initialCategory: '',
+      initialRecipe: recipe,
+      occupiedMeal: null,
+    });
+    onAddToPlanRequestHandled(addToPlanRequest.requestId);
+  }, [addToPlanRequest, onAddToPlanRequestHandled, recipes, t]);
 
   function handleRemoveMeal(meal) {
     setMealToRemove(meal);
@@ -415,13 +363,12 @@ function MealPlanner({
           meal={modalState.meal}
           initialDate={modalState.initialDate}
           initialCategory={modalState.initialCategory}
+          initialRecipe={modalState.initialRecipe}
           occupiedMeal={modalState.occupiedMeal}
           recipes={recipes}
-          selectionError={modalState.selectionError}
           onClose={() => setModalState(null)}
           onSave={handleSaveMeal}
           onEditOccupied={openEditMeal}
-          onBrowseRecipes={handleBrowseRecipes}
         />
       )}
 

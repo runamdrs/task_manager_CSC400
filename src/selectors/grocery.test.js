@@ -216,6 +216,16 @@ describe('getTodayPrep', () => {
     expect(prep.groceries.find((item) => item.key === 'eggs').quantity).toBe('3');
   });
 
+  it('groups Snack meals alongside the other meal categories', () => {
+    const snack = meal('snack-1', TODAY, 'Snack', [
+      { name: 'Greek yogurt', quantity: '1 cup' },
+    ]);
+    const weekly = getWeeklyGroceries([snack], noRecipes, {}, TODAY);
+    const prep = getTodayPrep([snack], noRecipes, weekly, TODAY);
+
+    expect(prep.mealsByCategory.Snack.map((item) => item.id)).toEqual(['snack-1']);
+  });
+
   it('hides items already purchased for the week', () => {
     const before = getWeeklyGroceries(meals, noRecipes, {}, TODAY);
     const eggs = before.items.find((item) => item.key === 'eggs');

@@ -6,6 +6,8 @@
 // converted to a base unit first. Anything that cannot be parsed is kept
 // verbatim so no information is lost.
 
+import { parseQuantity } from './quantityParser.js';
+
 const UNITS = {
   tsp: { aliases: ['tsp', 'teaspoon', 'teaspoons'], group: 'volume', factor: 4.92892, singular: 'tsp', plural: 'tsp', fractions: true },
   tbsp: { aliases: ['tbsp', 'tablespoon', 'tablespoons'], group: 'volume', factor: 14.7868, singular: 'tbsp', plural: 'tbsp', fractions: true },
@@ -40,39 +42,26 @@ const COMMON_FRACTIONS = [
   [5 / 8, '5/8'], [2 / 3, '2/3'], [3 / 4, '3/4'], [7 / 8, '7/8'],
 ];
 
-const QUANTITY_PATTERN = /^(\d+\s+\d+\s*\/\s*\d+|\d+\s*\/\s*\d+|\d+(?:\.\d+)?)\s*(.*)$/;
-
 export function normalizeIngredientName(name) {
   return name.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
 }
 
-function parseAmount(text) {
-  const parts = text.trim().split(/\s+(?=\d+\s*\/)/);
-  return parts.reduce((total, part) => {
-    const [numerator, denominator] = part.replace(/\s/g, '').split('/');
-    return total + (denominator ? Number(numerator) / Number(denominator) : Number(numerator));
-  }, 0);
-}
+function parseQuantityWithUnit(text) {
+  const parsed = parseQuantity(text);
+  if (!parsed || parsed.amount <= 0) return null;
 
-function parseQuantity(text) {
-  const match = text.match(QUANTITY_PATTERN);
-  if (!match) return null;
-
-  const amount = parseAmount(match[1]);
-  if (!Number.isFinite(amount) || amount <= 0) return null;
-
-  const unitText = match[2].trim().toLocaleLowerCase().replace(/\.$/, '');
+  const unitText = parsed.suffix.trim().toLocaleLowerCase().replace(/\.$/, '');
   const unit = UNIT_BY_ALIAS.get(unitText) ?? {
     // Unknown units ("medium", "cups cooked") only combine with themselves.
     id: `custom:${unitText}`,
     group: `custom:${unitText}`,
     factor: 1,
-    singular: match[2].trim(),
-    plural: match[2].trim(),
+    singular: parsed.suffix.trim(),
+    plural: parsed.suffix.trim(),
     fractions: true,
   };
 
-  return { amount, unit };
+  return { amount: parsed.amount, unit };
 }
 
 function formatDecimal(amount) {
@@ -117,7 +106,7 @@ export function summarizeQuantities(quantityTexts) {
       return;
     }
 
-    const parsed = parseQuantity(text);
+    const parsed = parseQuantityWithUnit(text);
     if (!parsed) {
       const key = `raw:${text.toLocaleLowerCase()}`;
       if (!(key in totals)) {

@@ -20,6 +20,10 @@ describe('summarizeQuantities', () => {
     expect(summarizeQuantities(['1 1/2 cups', '1/2 cup']).display).toBe('2 cups');
   });
 
+  it('combines Unicode fractions in grocery quantities', () => {
+    expect(summarizeQuantities(['½ cup', '¼ cup', '¾ cup']).display).toBe('1 1/2 cups');
+  });
+
   it('converts compatible units to a base unit', () => {
     const { display, totals } = summarizeQuantities(['500 g', '1 kg']);
     expect(display).toBe('1.5 kg');
