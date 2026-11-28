@@ -6,10 +6,10 @@
 /* Set the page-wide typography, spacing, and neutral color palette. */
 body {
   margin: 0;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: Arial, Helvetica, sans-serif;
   line-height: 1.5;
-  color: #222;
-  background: #f5f5f5;
+  color: #26362e;
+  background: #f7f7f1;
 }
 
 /* Keep navigation fixed while page content scrolls independently. */
@@ -31,7 +31,7 @@ body {
 
 .brand {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 9px;
   color: inherit;
   text-decoration: none;
@@ -39,12 +39,13 @@ body {
 
 .brand-mark {
   display: grid;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
   place-items: center;
   border-radius: 11px;
-  background: transparent;
+  padding: 3px;
+  background: #edf4eb;
 }
 
 .brand-logo {
@@ -272,6 +273,37 @@ body {
   font-family: Arial, sans-serif;
   font-size: 13px;
   font-weight: 700;
+}
+
+.recipe-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.recipe-selection-actions p {
+  max-width: 430px;
+  margin: 0;
+  color: #536258;
+  font-size: 13px;
+}
+
+.recipe-cancel-selection {
+  margin: 0 0 16px 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #4c765e;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.recipe-cancel-selection:hover {
+  color: #174735;
+  text-decoration: underline;
 }
 
 .recipe-add-btn:disabled,
@@ -1142,58 +1174,6 @@ h2 {
   font-size: 12px;
 }
 
-.mp-grocery-result {
-  margin-bottom: 17px;
-  padding: 17px;
-  border: 1px solid #e1e4de;
-  border-radius: 12px;
-  background: #fff;
-}
-
-.mp-grocery-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.mp-grocery-heading h3 {
-  margin: 4px 0 0;
-  color: #303832;
-  font-family: inherit;
-  font-size: 17px;
-}
-
-.mp-grocery-items {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 7px 18px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mp-grocery-items li {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 7px 0;
-  border-bottom: 1px solid #f0f1ed;
-  color: #3a443d;
-  font-size: 12px;
-}
-
-.mp-grocery-quantity,
-.mp-grocery-empty {
-  color: #7b887e;
-  font-size: 11px;
-}
-
-.mp-grocery-empty {
-  margin: 0;
-}
-
 .mp-modal-backdrop {
   position: fixed;
   z-index: 1000;
@@ -1447,6 +1427,7 @@ h2 {
 
 .mp-modal-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 4px;
@@ -2233,6 +2214,28 @@ button {
   }
 }
 
+.settings-language-select {
+  min-width: 180px;
+  padding: 9px 12px;
+  border: 1px solid #d8ded8;
+  border-radius: 7px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+}
+
+.settings-language-select:focus-visible {
+  outline: 2px solid #4d8065;
+  outline-offset: 2px;
+}
+
+.recipe-planned-count {
+  margin: 12px 0 0;
+  color: #4c765e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 @media (max-width: 560px) {
   .dashboard-header {
     align-items: flex-start;
@@ -2442,6 +2445,7 @@ button {
   letter-spacing: 1.5px;
 }
 
+.grocery-header h1,
 .grocery-header h2 {
   margin: 0;
   color: #174735;
@@ -2462,35 +2466,6 @@ button {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-}
-
-.clear-button,
-.add-grocery-button,
-.regenerate-button {
-  border: 1px solid #d6ddd9;
-  border-radius: 7px;
-  padding: 10px 15px;
-  background: #fff;
-  color: #174735;
-  font-family: Arial, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.clear-button:hover,
-.add-grocery-button:hover {
-  background: #f2f6f4;
-}
-
-.regenerate-button {
-  border-color: #174735;
-  color: #fff;
-  background: #174735;
-}
-
-.regenerate-button:hover {
-  background: #205c46;
 }
 
 /* Shopping progress */
@@ -2519,6 +2494,7 @@ button {
   letter-spacing: 1px;
 }
 
+.progress-top h2,
 .progress-top h3 {
   margin: 0;
   color: #fff;
@@ -2628,6 +2604,13 @@ button {
   font-size: 16px;
 }
 
+.section-header h2 {
+  margin: 0;
+  color: #174735;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+}
+
 .section-header span {
   color: #8a948f;
   font-family: Arial, sans-serif;
@@ -2640,12 +2623,15 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .grocery-item {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 100px auto;
-  align-items: center;
+  grid-template-columns: 36px minmax(0, 1fr) 100px;
+  align-items: start;
   gap: 14px;
   min-height: 64px;
   padding: 10px 12px;
@@ -2659,23 +2645,16 @@ button {
 }
 
 .purchase-check {
-  display: flex;
   width: 22px;
   height: 22px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #b9c6bf;
-  border-radius: 5px;
-  background: #fff;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
+  margin: 0;
+  accent-color: #174735;
   cursor: pointer;
 }
 
-.purchase-check.checked {
-  border-color: #174735;
-  background: #174735;
+.purchase-check:focus-visible {
+  outline: 2px solid #4d8065;
+  outline-offset: 2px;
 }
 
 .grocery-item-info {
@@ -2697,6 +2676,23 @@ button {
   font-size: 11px;
 }
 
+.grocery-item-info .grocery-source-label {
+  margin-top: 8px;
+  color: #6f7c75;
+  font-weight: 600;
+}
+
+.grocery-source-list {
+  display: grid;
+  gap: 3px;
+  margin: 3px 0 0;
+  padding: 0;
+  color: #6f7c75;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  list-style: none;
+}
+
 .grocery-item.purchased .grocery-item-info strong {
   color: #8a948f;
   text-decoration: line-through;
@@ -2714,6 +2710,15 @@ button {
 
 .status-needed {
   color: #c48735;
+}
+
+.status-needs-more {
+  color: #a64c4c;
+}
+
+.grocery-item.needs-more {
+  border-color: #e8c9a7;
+  background: #fffaf4;
 }
 
 .grocery-actions {
@@ -2836,5 +2841,120 @@ button {
   .grocery-actions {
     grid-column: 2;
     justify-content: flex-start;
+  }
+}
+
+/* Keep page typography and surfaces consistent with the Dashboard. */
+body,
+.app.meal-planner-page,
+.app.recipes-page,
+.app.settings-page,
+.grocery-page {
+  color: #26362e;
+  background-color: #f7f7f1;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.main-content {
+  background: #f7f7f1;
+}
+
+.app.meal-planner-page,
+.app.recipes-page,
+.app.settings-page,
+.grocery-page {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 34px clamp(22px, 4vw, 58px) 48px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.mp-page-title,
+.recipes-header-copy h1,
+.settings-title,
+.grocery-header h1,
+.recipe-detail-summary h1 {
+  color: #203b2e;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.mp-eyebrow,
+.eyebrow,
+.grocery-label {
+  color: #66836d;
+}
+
+.mp-subtitle,
+.recipes-header-copy > p:last-child,
+.settings-subtitle,
+.grocery-description,
+.recipe-detail-description {
+  color: #70796f;
+}
+
+.settings-card-title,
+.section-header h2,
+.recipe-section-heading-row h2 {
+  color: #2b3d31;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.shopping-progress {
+  border: 1px solid #e8e9e1;
+  color: #26362e;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(34 55 38 / 3%);
+}
+
+.progress-label {
+  color: #66836d;
+}
+
+.progress-top h2,
+.progress-top h3 {
+  color: #2b3d31;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.progress-numbers span {
+  color: #858b82;
+}
+
+.progress-numbers strong {
+  color: #234a35;
+}
+
+.progress-bar {
+  background: #e6ebe2;
+}
+
+.progress-fill {
+  background: #477354;
+}
+
+.grocery-section {
+  border-color: #e8e9e1;
+  box-shadow: 0 4px 14px rgb(34 55 38 / 3%);
+}
+
+@media (max-width: 680px) {
+  .app.meal-planner-page,
+  .app.recipes-page,
+  .app.settings-page,
+  .grocery-page {
+    min-height: auto;
+    padding: 25px 16px 36px;
   }
 }

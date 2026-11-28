@@ -1,25 +1,29 @@
-// Import React state management for the task collection and active edit state.
 import { useCallback, useEffect, useState } from 'react';
 import DashboardPage from './components/DashboardPage.jsx';
 import MealPlanner from './components/MealPlanner.jsx';
 import RecipesPage from './components/RecipesPage.jsx';
 import SettingsPage from './components/SettingsPage.jsx';
 import Sidebar from './components/Sidebar.jsx';
+import { RECIPES } from './data/recipes.js';
+import { LanguageProvider } from './i18n/LanguageContext.jsx';
 import { getWeeklyGroceries, indexRecipes } from './selectors/grocery.js';
-
-
 import {
   getPurchaseKey,
   loadGroceryPurchases,
   saveGroceryPurchases,
 } from './services/groceryStorage.js';
-import { loadPlannedMeals } from './services/mealPlannerStorage.js';
+import {
+  loadPlannedMeals,
+  MEALS_STORAGE_KEY,
+  savePlannedMeals,
+} from './services/mealPlannerStorage.js';
 import { loadPreferences, savePreferences } from './services/preferencesStorage.js';
 import { toDateKey } from './utils/dates.js';
 // Import the browser-storage helpers used to persist tasks between visits.
 import { loadTasks, saveTasks } from './services/taskStorage.js';
+import { loadLanguage, saveLanguage } from './services/languageStorage.js';
+import { translate } from './i18n/translations.js';
 
-// Import the Smart Grocery List component.
 import GroceryList from './components/GroceryList.jsx';
 
 
@@ -64,16 +68,16 @@ function getInitialTasks() {
   return stored;
 }
 
-function readPlannedMeals() {
-  // The Meal Planner owns this data and reports load errors on its own page.
+function readInitialPlannedMeals() {
   try {
-    return loadPlannedMeals();
-  } catch {
-    return null;
+    return { meals: loadPlannedMeals(), error: '' };
+  } catch (error) {
+    return { meals: [], error: error.message };
   }
 }
 
 const PAGES = ['dashboard', 'meal-planner', 'recipes', 'grocery-list', 'settings'];
+const RECIPES_BY_ID = indexRecipes(RECIPES);
 
 function getPageFromHash() {
   // The URL hash (#recipes) is the source of truth for the current page, so
@@ -103,8 +107,10 @@ function useClock() {
 
 function App() {
   const [activePage, setActivePage] = useState(getPageFromHash);
-  // Read-only view of the Meal Planner's saved meals for the Dashboard.
-  const [plannedMeals, setPlannedMeals] = useState(() => readPlannedMeals() ?? []);
+  const [plannedMealState, setPlannedMealState] = useState(readInitialPlannedMeals);
+  const { meals: plannedMeals, error: mealStorageError } = plannedMealState;
+  const [language, setLanguage] = useState(loadLanguage);
+  const [languageError, setLanguageError] = useState('');
   // Grocery purchase status; grocery items themselves are derived, not stored.
   const [groceryPurchases, setGroceryPurchases] = useState(loadGroceryPurchases);
   // App-wide preferences, such as which day weekly views start on.
@@ -114,54 +120,122 @@ function App() {
 
   const weeklyGroceries = getWeeklyGroceries(
     plannedMeals,
-    new Map(),
+    RECIPES_BY_ID,
     groceryPurchases,
     todayKey,
     preferences.firstDayOfWeek
-    );
+  );
   const [tasks, setTasks] = useState(getInitialTasks);
   // Keep the selected completion filter in UI state only.
   const [taskFilter, setTaskFilter] = useState('all');
   // Track the task currently being edited, or null while adding a task.
   const [editingTask, setEditingTask] = useState(null);
-
-  // Reload saved meals whenever the Meal Planner reports a change.
-  const refreshPlannedMeals = useCallback(() => {
-    const meals = readPlannedMeals();
-    if (meals) setPlannedMeals(meals);
-  }, []);
+  const [recipeSelectionMode, setRecipeSelectionMode] = useState(false);
+  const [recipeSelection, setRecipeSelection] = useState(null);
 
   useEffect(() => {
-    // Pick up changes saved from another browser tab.
-    function handleStorage() {
-      refreshPlannedMeals();
+    function handleStorage(event) {
+      if (event.key === null || event.key === MEALS_STORAGE_KEY) {
+        try {
+          setPlannedMealState({ meals: loadPlannedMeals(), error: '' });
+        } catch (error) {
+          setPlannedMealState({ meals: [], error: error.message });
+        }
+      }
       setGroceryPurchases(loadGroceryPurchases());
       setPreferences(loadPreferences());
+      setLanguage(loadLanguage());
     }
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
-  }, [refreshPlannedMeals]);
+  }, []);
 
   useEffect(() => {
-    // Follow hash changes from links and the browser's back/forward buttons.
     function handleHashChange() {
-      // Re-read meals on page change so the Dashboard never shows stale data.
-      refreshPlannedMeals();
       setActivePage(getPageFromHash());
     }
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
-  }, [refreshPlannedMeals]);
+  }, []);
 
-  function handleNavigate(page) {
+  const handleNavigate = useCallback((page) => {
     if (window.location.hash === `#${page}`) {
-      // Same page: no hashchange will fire, so refresh here instead.
-      refreshPlannedMeals();
       setActivePage(page);
       return;
     }
     // Adds a history entry; the hashchange listener updates the page.
     window.location.hash = page;
+  }, []);
+
+  const handleSavePlannedMeal = useCallback((mealData) => {
+    const occupiedMeal = plannedMeals.find(
+      (meal) =>
+        meal.id !== mealData.id &&
+        meal.date === mealData.date &&
+        meal.category === mealData.category
+    );
+    if (occupiedMeal) return { ok: false, occupiedMeal };
+
+    const savedMeal = mealData.id
+      ? mealData
+      : { ...mealData, id: crypto.randomUUID() };
+    const updatedMeals = mealData.id
+      ? plannedMeals.map((meal) => (meal.id === mealData.id ? savedMeal : meal))
+      : [...plannedMeals, savedMeal];
+
+    try {
+      savePlannedMeals(updatedMeals);
+      setPlannedMealState({ meals: updatedMeals, error: '' });
+      return { ok: true, meal: savedMeal };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
+  }, [plannedMeals]);
+
+  const handleBrowseRecipes = useCallback(() => {
+    setRecipeSelectionMode(true);
+    handleNavigate('recipes');
+  }, [handleNavigate]);
+
+  const handleCancelRecipeSelection = useCallback(() => {
+    setRecipeSelectionMode(false);
+    handleNavigate('meal-planner');
+  }, [handleNavigate]);
+
+  const handleChooseRecipe = useCallback((recipeId) => {
+    setRecipeSelection({
+      recipeId,
+      requestId: crypto.randomUUID(),
+    });
+    setRecipeSelectionMode(false);
+    handleNavigate('meal-planner');
+  }, [handleNavigate]);
+
+  const handleRecipeApplied = useCallback((requestId) => {
+    setRecipeSelection((current) =>
+      current?.requestId === requestId ? null : current
+    );
+  }, []);
+
+  function handleRemovePlannedMeal(id) {
+    const updatedMeals = plannedMeals.filter((meal) => meal.id !== id);
+    try {
+      savePlannedMeals(updatedMeals);
+      setPlannedMealState({ meals: updatedMeals, error: '' });
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
+  }
+
+  function handleLanguageChange(nextLanguage) {
+    try {
+      saveLanguage(nextLanguage);
+      setLanguage(nextLanguage);
+      setLanguageError('');
+    } catch (error) {
+      setLanguageError(error.message);
+    }
   }
 
   function handleToggleGroceryPurchased(weekStart, item) {
@@ -236,10 +310,9 @@ function App() {
     setEditingTask(null);
   }
 
-
-  function handleDelete(id) {
+  function handleDelete(id, confirmationText) {
     const confirmed = window.confirm(
-      'Are you sure you want to delete this task?'
+      confirmationText ?? translate(language, 'Are you sure you want to delete this task?')
     );
 
     if (!confirmed) {
@@ -268,19 +341,17 @@ function App() {
     saveTasks(updatedTasks);
   }
 
-  
-
   return (
-    <div className="app-shell">
-      <Sidebar activePage={activePage} onNavigate={handleNavigate} />
-      <main className="main-content">
+    <LanguageProvider language={language}>
+      <div className="app-shell">
+        <Sidebar activePage={activePage} onNavigate={handleNavigate} />
+        <main className="main-content">
         <div className="page-panel" hidden={activePage !== 'dashboard'}>
           <DashboardPage
             plannedMeals={plannedMeals}
-            groceryPurchases={groceryPurchases}
+            weeklyGroceries={weeklyGroceries}
             todayKey={todayKey}
             currentHour={currentHour}
-            firstDayOfWeek={preferences.firstDayOfWeek}
             onToggleGroceryPurchased={handleToggleGroceryPurchased}
             onNavigate={handleNavigate}
             tasks={tasks}
@@ -296,33 +367,49 @@ function App() {
         </div>
         <div className="page-panel" hidden={activePage !== 'meal-planner'}>
           <MealPlanner
-            onPlanChange={refreshPlannedMeals}
+            meals={plannedMeals}
+            recipes={RECIPES}
+            storageError={mealStorageError}
+            onSaveMeal={handleSavePlannedMeal}
+            onRemoveMeal={handleRemovePlannedMeal}
             firstDayOfWeek={preferences.firstDayOfWeek}
+            onBrowseRecipes={handleBrowseRecipes}
+            recipeSelection={recipeSelection}
+            onRecipeApplied={handleRecipeApplied}
+            onNavigate={handleNavigate}
           />
         </div>
         <div className="page-panel" hidden={activePage !== 'recipes'}>
-          <RecipesPage />
+          <RecipesPage
+            plannedMeals={plannedMeals}
+            recipeSelectionMode={recipeSelectionMode}
+            onChooseRecipe={handleChooseRecipe}
+            onCancelRecipeSelection={handleCancelRecipeSelection}
+          />
         </div>
         <div className="page-panel" hidden={activePage !== 'grocery-list'}>
-            <GroceryList
-              items={weeklyGroceries.items}
-              weekStart={weeklyGroceries.weekStart}
-              total={weeklyGroceries.total}
-              purchasedCount={weeklyGroceries.purchasedCount}
-              remaining={weeklyGroceries.remaining}
-              onTogglePurchased={handleToggleGroceryPurchased}
-              />
-              </div>
+          <GroceryList
+            items={weeklyGroceries.items}
+            purchaseWeekKey={weeklyGroceries.purchaseWeekKey}
+            total={weeklyGroceries.total}
+            purchasedCount={weeklyGroceries.purchasedCount}
+            remaining={weeklyGroceries.remaining}
+            onTogglePurchased={handleToggleGroceryPurchased}
+          />
+        </div>
         <div className="page-panel" hidden={activePage !== 'settings'}>
           <SettingsPage
+            language={language}
+            languageError={languageError}
+            onLanguageChange={handleLanguageChange}
             firstDayOfWeek={preferences.firstDayOfWeek}
             onFirstDayOfWeekChange={handleFirstDayOfWeekChange}
           />
         </div>
-      </main>
-    </div>
+        </main>
+      </div>
+    </LanguageProvider>
   );
 }
 
 export default App;
-      
