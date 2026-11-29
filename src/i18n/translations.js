@@ -286,6 +286,8 @@ const translations = {
       'Elige tu idioma y personaliza SmartPrep.',
     Preferences: 'Preferencias',
     Language: 'Idioma',
+    Font: 'Fuente',
+    Default: 'Predeterminada',
     'Choose the language used throughout SmartPrep.':
       'Elige el idioma que se usará en SmartPrep.',
     'First day of the week': 'Primer día de la semana',
@@ -298,6 +300,8 @@ const translations = {
     German: 'Alemán',
     'Language preference could not be saved: {error}':
       'No se pudo guardar el idioma: {error}',
+    'Font preference could not be saved: {error}':
+      'No se pudo guardar la fuente: {error}',
     'Your planned meals': 'Tus comidas planificadas',
     'Ingredients from planned meals': 'Ingredientes de las comidas planificadas',
     'No planned meals yet. Add meals in the Meal Planner to build your grocery list.':
@@ -585,6 +589,8 @@ const translations = {
       'Wähle deine Sprache und passe SmartPrep an.',
     Preferences: 'Einstellungen',
     Language: 'Sprache',
+    Font: 'Schriftart',
+    Default: 'Standard',
     'Choose the language used throughout SmartPrep.':
       'Wähle die Sprache für SmartPrep.',
     'First day of the week': 'Erster Wochentag',
@@ -597,6 +603,8 @@ const translations = {
     German: 'Deutsch',
     'Language preference could not be saved: {error}':
       'Spracheinstellung konnte nicht gespeichert werden: {error}',
+    'Font preference could not be saved: {error}':
+      'Schrifteinstellung konnte nicht gespeichert werden: {error}',
     'Your planned meals': 'Deine geplanten Mahlzeiten',
     'Ingredients from planned meals': 'Zutaten aus geplanten Mahlzeiten',
     'No planned meals yet. Add meals in the Meal Planner to build your grocery list.':

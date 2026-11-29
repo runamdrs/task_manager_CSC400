@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import DashboardPage from './components/DashboardPage.jsx';
 import MealPlanner from './components/MealPlanner.jsx';
 import RecipesPage from './components/RecipesPage.jsx';
@@ -135,11 +135,16 @@ function App() {
   const recipesById = useMemo(() => indexRecipes(recipes), [recipes]);
   const [language, setLanguage] = useState(loadLanguage);
   const [languageError, setLanguageError] = useState('');
+  const [fontError, setFontError] = useState('');
   // Grocery purchase status; grocery items themselves are derived, not stored.
   const [groceryPurchases, setGroceryPurchases] = useState(loadGroceryPurchases);
   // App-wide preferences, such as which day weekly views start on.
   const [preferences, setPreferences] = useState(loadPreferences);
   const { todayKey, currentHour } = useClock();
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.fontFamily = preferences.fontFamily;
+  }, [preferences.fontFamily]);
   // Keep the complete task collection in component state.
 
   const weeklyGroceries = getWeeklyGroceries(
@@ -308,6 +313,17 @@ function App() {
     savePreferences(updatedPreferences);
   }
 
+  function handleFontFamilyChange(fontFamily) {
+    try {
+      const updatedPreferences = { ...preferences, fontFamily };
+      savePreferences(updatedPreferences);
+      setPreferences(updatedPreferences);
+      setFontError('');
+    } catch (error) {
+      setFontError(error.message);
+    }
+  }
+
   function handleSave(taskData) {
     let updatedTasks;
 
@@ -448,6 +464,9 @@ function App() {
             language={language}
             languageError={languageError}
             onLanguageChange={handleLanguageChange}
+            fontFamily={preferences.fontFamily}
+            fontError={fontError}
+            onFontFamilyChange={handleFontFamilyChange}
             firstDayOfWeek={preferences.firstDayOfWeek}
             onFirstDayOfWeekChange={handleFirstDayOfWeekChange}
           />
