@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
 import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
 import RecipeCard from './RecipeCard.jsx';
@@ -57,6 +57,8 @@ function RecipesPage({
   recipes,
   plannedMeals,
   recipeStorageError,
+  recipeViewRequest,
+  isActive,
   onAddToPlan,
   onSaveRecipe,
 }) {
@@ -68,6 +70,12 @@ function RecipesPage({
   const [prepTime, setPrepTime] = useState('all');
   const [dietary, setDietary] = useState('all');
   const [sortBy, setSortBy] = useState('name');
+
+  useEffect(() => {
+    if (recipeViewRequest) {
+      setSelectedRecipeId(recipeViewRequest.recipeId);
+    }
+  }, [recipeViewRequest]);
 
   const selectedRecipe = useMemo(
     () => recipes.find((recipe) => recipe.id === selectedRecipeId) ?? null,
@@ -91,6 +99,8 @@ function RecipesPage({
       <RecipeDetail
         recipe={selectedRecipe}
         onBack={() => setSelectedRecipeId(null)}
+        focusInstructionsRequestId={recipeViewRequest?.requestId}
+        isActive={isActive}
         onAddToPlan={onAddToPlan}
       />
     );

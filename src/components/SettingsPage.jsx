@@ -1,4 +1,5 @@
 import { useTranslation } from '../i18n/useTranslation.js';
+import { FONT_OPTIONS } from '../services/preferencesStorage.js';
 
 const LANGUAGE_OPTIONS = [
   { value: 'en', label: 'English' },
@@ -9,6 +10,20 @@ const LANGUAGE_OPTIONS = [
 const FIRST_DAY_OPTIONS = [
   { value: 'monday', label: 'Monday' },
   { value: 'sunday', label: 'Sunday' },
+];
+
+const FONT_LABELS = {
+  default: 'Default',
+  inter: 'Inter',
+  roboto: 'Roboto',
+  'open-sans': 'Open Sans',
+  merriweather: 'Merriweather',
+  poppins: 'Poppins',
+};
+
+const THEME_OPTIONS = [
+  { value: 'light', label: 'Light mode' },
+  { value: 'dark', label: 'Dark mode' },
 ];
 
 function CalendarIcon() {
@@ -34,6 +49,11 @@ function SettingsPage({
   language,
   languageError,
   onLanguageChange,
+  fontFamily,
+  onFontFamilyChange,
+  theme,
+  onThemeChange,
+  preferenceError,
   firstDayOfWeek,
   onFirstDayOfWeekChange,
 }) {
@@ -44,7 +64,7 @@ function SettingsPage({
       <header className="settings-header">
         <h1 className="settings-title">{t('Settings')}</h1>
         <p className="settings-subtitle">
-          {t('Choose your language and personalize SmartPrep.')}
+          {t('Choose your language, theme, and calendar preferences.')}
         </p>
       </header>
 
@@ -58,7 +78,7 @@ function SettingsPage({
               {t('Preferences')}
             </h2>
             <p className="settings-card-subtitle">
-              {t('Choose the language used throughout SmartPrep.')}
+              {t('Customize your language, appearance, and calendar preferences.')}
             </p>
           </div>
         </div>
@@ -69,7 +89,7 @@ function SettingsPage({
           </label>
           <select
             id="language-preference"
-            className="settings-language-select"
+            className="settings-select"
             value={language}
             onChange={(event) => onLanguageChange(event.target.value)}
           >
@@ -77,6 +97,52 @@ function SettingsPage({
               <option key={value} value={value}>{t(label)}</option>
             ))}
           </select>
+        </div>
+
+        <div className="settings-row">
+          <label className="settings-row-label" htmlFor="font-preference">
+            {t('Font')}
+          </label>
+          <select
+            id="font-preference"
+            className="settings-select"
+            value={fontFamily}
+            onChange={(event) => onFontFamilyChange(event.target.value)}
+          >
+            {FONT_OPTIONS.map((value) => (
+              <option key={value} value={value}>{t(FONT_LABELS[value])}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row-copy">
+            <p id="theme-label" className="settings-row-label">
+              {t('Appearance')}
+            </p>
+            <p id="theme-description" className="settings-row-description">
+              {t('Choose light or dark mode for SmartPrep.')}
+            </p>
+          </div>
+          <div
+            className="settings-segmented"
+            role="radiogroup"
+            aria-labelledby="theme-label"
+            aria-describedby="theme-description"
+          >
+            {THEME_OPTIONS.map(({ value, label }) => (
+              <label key={value} className="settings-segment">
+                <input
+                  type="radio"
+                  name="theme"
+                  value={value}
+                  checked={theme === value}
+                  onChange={() => onThemeChange(value)}
+                />
+                <span>{t(label)}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         <div className="settings-row">
@@ -111,6 +177,11 @@ function SettingsPage({
         {languageError && (
           <p className="mp-error" role="alert">
             {t('Language preference could not be saved: {error}', { error: languageError })}
+          </p>
+        )}
+        {preferenceError && (
+          <p className="mp-error" role="alert">
+            {t('Preference could not be saved: {error}', { error: preferenceError })}
           </p>
         )}
       </section>

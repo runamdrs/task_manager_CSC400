@@ -3,10 +3,35 @@
   box-sizing: border-box;
 }
 
+:root {
+  --app-font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--app-font-family);
+}
+
+:root[data-font-family="inter"] {
+  --app-font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-font-family="roboto"] {
+  --app-font-family: Roboto, Arial, sans-serif;
+}
+
+:root[data-font-family="open-sans"] {
+  --app-font-family: "Open Sans", Arial, sans-serif;
+}
+
+:root[data-font-family="merriweather"] {
+  --app-font-family: Merriweather, Georgia, serif;
+}
+
+:root[data-font-family="poppins"] {
+  --app-font-family: Poppins, sans-serif;
+}
+
 /* Set the page-wide typography, spacing, and neutral color palette. */
 body {
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--app-font-family);
   line-height: 1.5;
   color: #26362e;
   background: #f7f7f1;
@@ -62,7 +87,7 @@ body {
 
 .brand-name {
   color: #fff;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 19px;
   font-weight: 700;
   line-height: 1.25;
@@ -70,7 +95,7 @@ body {
 
 .brand-tagline {
   color: #a9c1b4;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -82,7 +107,7 @@ body {
 .nav-heading {
   margin: 0 0 12px 10px;
   color: #91ad9f;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -108,7 +133,7 @@ body {
   border-radius: 9px;
   color: #c1d3c9;
   background: transparent;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
   font-weight: 600;
   text-align: left;
@@ -179,7 +204,7 @@ body {
 .eyebrow {
   margin: 0 0 6px;
   color: #4c765e;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -270,9 +295,40 @@ body {
   border-radius: 9px;
   background: #174735;
   color: #fff;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
   font-weight: 700;
+}
+
+.recipe-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.recipe-selection-actions p {
+  max-width: 430px;
+  margin: 0;
+  color: #536258;
+  font-size: 13px;
+}
+
+.recipe-cancel-selection {
+  margin: 0 0 16px 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #4c765e;
+  font-family: var(--app-font-family);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.recipe-cancel-selection:hover {
+  color: #174735;
+  text-decoration: underline;
 }
 
 .recipe-add-btn:disabled,
@@ -317,7 +373,7 @@ body {
   border: 1px solid #d8ded8;
   border-radius: 8px;
   font: inherit;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
 }
 
@@ -329,7 +385,7 @@ body {
   display: block;
   margin-bottom: 4px;
   color: #59645d;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   font-weight: 700;
 }
@@ -341,7 +397,7 @@ body {
   border: 1px solid #d8ded8;
   border-radius: 8px;
   background: #fff;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
 }
 
@@ -354,7 +410,7 @@ body {
 .recipe-results-count {
   margin: 0 0 14px;
   color: #737b75;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
 }
 
@@ -398,7 +454,7 @@ body {
   border-radius: 999px;
   background: rgb(255 255 255 / 92%);
   color: #244b3b;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   font-weight: 700;
 }
@@ -431,7 +487,7 @@ body {
   padding: 0;
   list-style: none;
   color: #59645d;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -452,7 +508,7 @@ body {
 .recipe-card-steps {
   margin: 0;
   color: #737b75;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -468,7 +524,7 @@ body {
   min-width: 0;
   padding: 9px 10px;
   border-radius: 8px;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
   font-weight: 700;
 }
@@ -503,7 +559,7 @@ body {
   border: 0;
   background: transparent;
   color: #4c765e;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
   font-weight: 700;
 }
@@ -579,7 +635,7 @@ body {
   gap: 5px;
   margin: 0 0 4px;
   color: #59645d;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   font-weight: 700;
 }
@@ -614,7 +670,7 @@ body {
 .recipe-section-slogan {
   margin: 0 0 4px;
   color: #8a6b4a;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -643,7 +699,7 @@ body {
   border: 1px solid #d8ded8;
   border-radius: 999px;
   color: #59645d;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -662,7 +718,7 @@ body {
 .recipe-step-progress {
   margin: 0;
   color: #737b75;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -683,7 +739,7 @@ body {
   align-items: center;
   padding: 10px 0;
   cursor: pointer;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 14px;
 }
 
@@ -724,7 +780,7 @@ body {
   border-radius: 50%;
   background: #edf4ed;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
   font-weight: 700;
 }
@@ -758,7 +814,7 @@ h2 {
   border-radius: 18px;
   background: #f7f6f0;
   color: #292e2b;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--app-font-family);
 }
 
 .app.meal-planner {
@@ -1691,7 +1747,7 @@ button {
   padding: 34px clamp(22px, 4vw, 58px) 48px;
   color: #26362e;
   background: #f7f7f1;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--app-font-family);
 }
 
 .dashboard-header {
@@ -1705,7 +1761,7 @@ button {
 .dashboard-header h1 {
   margin: 0;
   color: #203b2e;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--app-font-family);
   font-size: clamp(30px, 3vw, 42px);
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -1768,8 +1824,7 @@ button {
 
 .dashboard-button:focus-visible,
 .dashboard-text-action:focus-visible,
-.dashboard-summary-card:focus-visible,
-.legacy-task-manager summary:focus-visible {
+.dashboard-summary-card:focus-visible {
   outline: 3px solid #a6c5a8;
   outline-offset: 3px;
 }
@@ -1781,7 +1836,7 @@ button {
 
 .dashboard-summary-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 15px;
   margin-bottom: 22px;
 }
@@ -1842,7 +1897,7 @@ button {
 .summary-value {
   margin: 0;
   color: #234a35;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--app-font-family);
   font-size: 34px;
   line-height: 1.05;
 }
@@ -1900,9 +1955,14 @@ button {
 .dashboard-section-heading h2 {
   margin: 0;
   color: #2b3d31;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--app-font-family);
   font-size: 20px;
   font-weight: 500;
+}
+
+.weekly-meal-card .dashboard-section-heading h2 {
+  font-size: 16px;
+  white-space: nowrap;
 }
 
 .dashboard-text-action {
@@ -1921,7 +1981,7 @@ button {
 
 .planned-meal-list {
   display: grid;
-  gap: 0;
+  gap: 9px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1929,45 +1989,75 @@ button {
 
 .planned-meal {
   display: grid;
-  grid-template-columns: 90px 90px minmax(0, 1fr);
+  grid-template-columns: 78px minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  min-height: 58px;
-  border-top: 1px solid #eff0eb;
+  gap: 13px;
+  min-height: 86px;
+  padding: 9px;
+  border: 1px solid #eff0eb;
+  border-radius: 10px;
+  background: #fbfcf9;
+}
+
+.planned-meal-image {
+  display: grid;
+  width: 78px;
+  height: 68px;
+  place-items: center;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+.planned-meal-image-placeholder {
+  color: #74816f;
+  background: #edf2e9;
+}
+
+.planned-meal-details {
+  min-width: 0;
+}
+
+.planned-meal-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #898f84;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .planned-meal-day {
   color: #35473a;
-  font-size: 12px;
-  font-weight: 700;
 }
 
 .planned-meal-type {
-  width: fit-content;
-  padding: 4px 8px;
-  border-radius: 999px;
-  color: #6c796d;
-  background: #f2f4ef;
-  font-size: 10px;
+  color: inherit;
 }
 
 .planned-meal-name {
   overflow: hidden;
-  color: #4b554d;
+  margin: 5px 0 0;
+  color: #34443a;
   font-size: 13px;
+  font-weight: 700;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.planned-meal-summary {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 0;
+  color: #80877d;
+  font-size: 10px;
 }
 
 /* Earlier days this week stay visible but recede. */
-.planned-meal-past .planned-meal-day,
+.planned-meal-past .planned-meal-meta,
 .planned-meal-past .planned-meal-name {
   color: #667067;
-  font-weight: 400;
-}
-
-.planned-meal-past .planned-meal-type {
-  color: #667067;
-  background: transparent;
 }
 
 .planned-meal-today .planned-meal-day {
@@ -2046,6 +2136,101 @@ button {
   border-top: 1px solid #eff0eb;
 }
 
+.cooking-steps-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cooking-steps-heading .today-prep-heading {
+  margin: 0;
+}
+
+.cooking-steps-heading .dashboard-text-action {
+  padding: 2px 0;
+  font-size: 10px;
+}
+
+.next-meal-name {
+  display: grid;
+  gap: 3px;
+  margin: 0 0 9px;
+  color: #34443a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.next-meal-label {
+  color: #818a7e;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.planned-meal-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planned-meal-steps li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  color: #3f4a41;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.planned-meal-step-number {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #477354;
+  background: #edf4eb;
+  font-family: var(--app-font-family);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.planned-meal-step-number:hover {
+  transform: scale(1.06);
+  background: #dce9dc;
+}
+
+.planned-meal-step-number:focus-visible {
+  outline: 3px solid #a6c5a8;
+  outline-offset: 3px;
+}
+
+.planned-meal-steps li.complete .planned-meal-step-number {
+  color: #fff;
+  background: #477354;
+}
+
+.cooking-steps-hint {
+  margin: -3px 0 9px;
+  color: #7a8379;
+  font-size: 11px;
+}
+
+.planned-meal-steps li.complete .planned-meal-step-text {
+  color: #737b75;
+  text-decoration: line-through;
+}
+
 .today-prep-heading {
   margin: 0 0 8px;
   color: #6c796d;
@@ -2061,8 +2246,7 @@ button {
   font-size: 12px;
 }
 
-.today-grocery-list,
-.today-meal-list {
+.today-grocery-list {
   display: grid;
   gap: 7px;
   margin: 0;
@@ -2097,47 +2281,6 @@ button {
   display: block;
   color: #858b82;
   font-size: 11px;
-}
-
-.today-meal-list li {
-  color: #3f4a41;
-  font-size: 13px;
-}
-
-.today-meal-link {
-  padding: 0;
-  border: 0;
-  color: #467052;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-.today-meal-link:hover {
-  color: #203e2c;
-}
-
-.legacy-task-manager {
-  margin-top: 26px;
-  border-top: 1px solid #e4e6de;
-  color: #5c695e;
-}
-
-.legacy-task-manager summary {
-  width: fit-content;
-  padding: 12px 0;
-  color: #59715e;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.legacy-task-manager .task-form {
-  border-color: #e4e6de;
-  border-radius: 10px;
 }
 
 @media (max-width: 680px) {
@@ -2244,7 +2387,7 @@ button {
   }
 }
 
-.settings-language-select {
+.settings-select {
   min-width: 180px;
   padding: 9px 12px;
   border: 1px solid #d8ded8;
@@ -2254,7 +2397,7 @@ button {
   font: inherit;
 }
 
-.settings-language-select:focus-visible {
+.settings-select:focus-visible {
   outline: 2px solid #4d8065;
   outline-offset: 2px;
 }
@@ -2294,8 +2437,13 @@ button {
   }
 
   .planned-meal {
-    grid-template-columns: 70px 72px minmax(0, 1fr);
-    gap: 7px;
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .planned-meal-image {
+    width: 62px;
+    height: 62px;
   }
 
 }
@@ -2308,7 +2456,7 @@ button {
   padding: 34px clamp(22px, 4vw, 58px) 48px;
   color: #292e2b;
   background: #f7f6f0;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--app-font-family);
 }
 
 .settings-header {
@@ -2469,7 +2617,7 @@ button {
 .grocery-label {
   margin: 0 0 8px;
   color: #8a9d91;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -2479,7 +2627,7 @@ button {
 .grocery-header h2 {
   margin: 0;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 32px;
   line-height: 1.2;
 }
@@ -2487,7 +2635,7 @@ button {
 .grocery-description {
   margin: 8px 0 0;
   color: #6f7c75;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 14px;
 }
 
@@ -2518,7 +2666,7 @@ button {
 .progress-label {
   margin: 0 0 7px;
   color: #a9c1b4;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -2528,7 +2676,7 @@ button {
 .progress-top h3 {
   margin: 0;
   color: #fff;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 18px;
 }
 
@@ -2546,13 +2694,13 @@ button {
   display: block;
   margin-bottom: 3px;
   color: #a9c1b4;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 10px;
 }
 
 .progress-numbers strong {
   color: #fff;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 18px;
 }
 
@@ -2600,14 +2748,14 @@ button {
   display: block;
   margin-bottom: 4px;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
 }
 
 .grocery-info p {
   margin: 0;
   color: #6f7c75;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -2630,21 +2778,97 @@ button {
 .section-header h3 {
   margin: 0;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 16px;
 }
 
 .section-header h2 {
   margin: 0;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 16px;
 }
 
 .section-header span {
   color: #8a948f;
+  font-family: var(--app-font-family);
+  font-size: 12px;
+}
+
+/* Grocery aisle categories */
+
+.grocery-category + .grocery-category {
+  margin-top: 10px;
+}
+
+.grocery-category-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e5e9e7;
+  border-radius: 8px;
+  background: #f6f9f7;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Hide the browser's own disclosure marker; the chevron below replaces it. */
+.grocery-category-summary::-webkit-details-marker {
+  display: none;
+}
+
+.grocery-category-summary::marker {
+  content: '';
+}
+
+.grocery-category-summary:hover {
+  background: #eef4f0;
+}
+
+.grocery-category-summary:focus-visible {
+  outline: 2px solid #4d8065;
+  outline-offset: 2px;
+}
+
+.grocery-category-name {
+  flex: 1;
+  color: #174735;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.grocery-category-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2ebe5;
+  color: #41604e;
   font-family: Arial, sans-serif;
   font-size: 12px;
+  font-weight: 700;
+}
+
+.grocery-category-chevron {
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #6b7d72;
+  border-bottom: 2px solid #6b7d72;
+  transform: rotate(45deg);
+  transform-origin: center;
+  transition: transform 120ms ease;
+}
+
+.grocery-category[open] .grocery-category-chevron {
+  transform: rotate(-135deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grocery-category-chevron {
+    transition: none;
+  }
 }
 
 /* Grocery items */
@@ -2653,7 +2877,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -2695,14 +2919,14 @@ button {
 
 .grocery-item-info strong {
   color: #25332d;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
 }
 
 .grocery-item-info span {
   margin-top: 2px;
   color: #8a948f;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
 }
 
@@ -2718,7 +2942,7 @@ button {
   margin: 3px 0 0;
   padding: 0;
   color: #6f7c75;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   list-style: none;
 }
@@ -2729,7 +2953,7 @@ button {
 }
 
 .grocery-status {
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 10px;
   font-weight: 700;
 }
@@ -2763,7 +2987,7 @@ button {
   padding: 7px 10px;
   background: #edf3f0;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 10px;
   font-weight: 700;
   cursor: pointer;
@@ -2793,14 +3017,14 @@ button {
 .empty-grocery h3 {
   margin: 0 0 6px;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 16px;
 }
 
 .empty-grocery p {
   margin: 0 0 16px;
   color: #7d8782;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -2820,14 +3044,14 @@ button {
 
 .recipe-placeholder strong {
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
 }
 
 .recipe-placeholder p {
   margin: 4px 0 0;
   color: #7d8782;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
 }
 
@@ -2837,7 +3061,7 @@ button {
   padding: 6px 10px;
   color: #347b59;
   background: #e8f2ec;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 10px;
   font-weight: 700;
 }
@@ -2882,7 +3106,7 @@ body,
 .grocery-page {
   color: #26362e;
   background-color: #f7f7f1;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--app-font-family);
 }
 
 .main-content {
@@ -2909,7 +3133,7 @@ body,
 .grocery-header h1,
 .recipe-detail-summary h1 {
   color: #203b2e;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--app-font-family);
   font-size: clamp(30px, 3vw, 42px);
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -2934,7 +3158,7 @@ body,
 .section-header h2,
 .recipe-section-heading-row h2 {
   color: #2b3d31;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--app-font-family);
   font-size: 20px;
   font-weight: 500;
 }
@@ -2953,7 +3177,7 @@ body,
 .progress-top h2,
 .progress-top h3 {
   color: #2b3d31;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--app-font-family);
   font-size: 20px;
   font-weight: 500;
 }
@@ -2987,4 +3211,377 @@ body,
     min-height: auto;
     padding: 25px 16px 36px;
   }
+}
+
+.app-shell[data-theme='dark'] {
+  --dark-background: #151d18;
+  --dark-surface: #202a23;
+  --dark-surface-raised: #29362d;
+  --dark-border: #3a4a3f;
+  --dark-text: #e7eee8;
+  --dark-muted: #aab7ad;
+  min-height: 100vh;
+  color: var(--dark-text);
+  background: var(--dark-background);
+  color-scheme: dark;
+}
+
+.app-shell[data-theme='dark'] .main-content,
+.app-shell[data-theme='dark'] .dashboard-page.app,
+.app-shell[data-theme='dark'] .app.meal-planner-page,
+.app-shell[data-theme='dark'] .app.recipes-page,
+.app-shell[data-theme='dark'] .app.settings-page,
+.app-shell[data-theme='dark'] .grocery-page {
+  color: var(--dark-text);
+  background: var(--dark-background);
+}
+
+.app-shell[data-theme='dark'] .sidebar {
+  background: #102f24;
+}
+
+.app-shell[data-theme='dark'] .brand-mark {
+  background: #d7e7d9;
+}
+
+.app-shell[data-theme='dark'] .nav-item.active {
+  color: #173b2b;
+  background: #d7e7d9;
+}
+
+.app-shell[data-theme='dark'] :is(
+  .dashboard-header h1,
+  .dashboard-section-heading h2,
+  .mp-page-title,
+  .recipes-header-copy h1,
+  .recipe-detail-summary h1,
+  .settings-title,
+  .grocery-header h1,
+  .grocery-header h2,
+  .settings-card-title,
+  .section-header h2,
+  .recipe-section-heading-row h2,
+  .dashboard-empty-state h3,
+  .dashboard-placeholder h3,
+  .mp-day-date,
+  .mp-meal-name,
+  .recipe-card-body h3,
+  .recipe-stats dd,
+  .recipe-step-list p,
+  .empty-grocery h3
+) {
+  color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] :is(
+  .dashboard-eyebrow,
+  .dashboard-intro,
+  .summary-note,
+  .summary-coming-soon,
+  .dashboard-summary-title,
+  .dashboard-empty-state p,
+  .dashboard-placeholder p,
+  .today-prep-heading,
+  .today-prep-note,
+  .cooking-steps-hint,
+  .today-grocery-item,
+  .today-grocery-quantity,
+  .today-grocery-note,
+  .planned-meal-meta,
+  .planned-meal-summary,
+  .next-meal-label,
+  .planned-meal-steps li,
+  .mp-eyebrow,
+  .mp-subtitle,
+  .mp-day-name,
+  .mp-category-label,
+  .mp-meal-time,
+  .mp-field-hint,
+  .mp-field-hint-inline,
+  .recipes-header-copy > p:last-child,
+  .recipe-filter-group label,
+  .recipe-results-count,
+  .recipe-card-meta,
+  .recipe-card-steps,
+  .recipe-detail-description,
+  .recipe-stats dt,
+  .recipe-step-progress,
+  .recipe-ingredient-amount,
+  .settings-subtitle,
+  .settings-card-subtitle,
+  .settings-row-description,
+  .settings-row-label,
+  .grocery-description,
+  .grocery-item-info strong,
+  .grocery-item-info span,
+  .grocery-source-list,
+  .empty-grocery p
+) {
+  color: var(--dark-muted);
+}
+
+.app-shell[data-theme='dark'] :is(
+  .dashboard-summary-card,
+  .dashboard-card,
+  .shopping-progress,
+  .settings-card,
+  .recipe-filters,
+  .recipe-card,
+  .recipe-detail-hero,
+  .recipe-detail-section,
+  .mp-week-toolbar,
+  .mp-week-picker,
+  .mp-day-header,
+  .mp-meal-card,
+  .mp-modal,
+  .mp-confirm-dialog,
+  .grocery-section,
+  .grocery-item,
+  .recipe-placeholder,
+  .task-form,
+  .task-item
+) {
+  border-color: var(--dark-border);
+  background-color: var(--dark-surface);
+  color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] :is(
+  .mp-day-column,
+  .recipe-stats div,
+  .dashboard-placeholder,
+  .planned-meal,
+  .planned-meal-image-placeholder,
+  .planned-meal-step-number,
+  .grocery-actions button
+) {
+  background-color: var(--dark-surface-raised);
+}
+
+.app-shell[data-theme='dark'] :is(
+  .mp-day-header,
+  .mp-meal-card,
+  .mp-week-picker,
+  .mp-icon-button,
+  .mp-form-field input,
+  .mp-form-field select,
+  .mp-ingredient-row input,
+  .recipe-search input,
+  .recipe-filter-group select,
+  .recipe-btn-secondary,
+  .recipe-stats div,
+  .recipe-servings-toggle,
+  .settings-language-select,
+  .settings-segmented,
+  .grocery-item,
+  .task-form,
+  .task-item
+) {
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+  background-color: var(--dark-surface);
+}
+
+.app-shell[data-theme='dark'] :is(
+  .mp-empty-slot,
+  .mp-icon-button:hover,
+  .mp-button-secondary,
+  .dashboard-button-secondary,
+  .recipe-btn-secondary:hover,
+  .settings-segmented
+) {
+  border-color: var(--dark-border);
+  color: var(--dark-muted);
+  background-color: var(--dark-surface-raised);
+}
+
+.app-shell[data-theme='dark'] :is(
+  .mp-form-field input,
+  .mp-form-field select,
+  .mp-ingredient-row input,
+  .mp-week-picker input,
+  .recipe-search input,
+  .recipe-filter-group select,
+  .settings-language-select,
+  .form-field input,
+  .form-field textarea,
+  .form-field select
+) {
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+  background-color: #18221b;
+}
+
+.app-shell[data-theme='dark'] :is(
+  .mp-week-range,
+  .mp-meal-count strong,
+  .mp-form-field,
+  .mp-ingredients-fieldset legend,
+  .recipe-back-link,
+  .recipe-servings-toggle,
+  .recipe-btn-secondary,
+  .section-header h3,
+  .grocery-item-info strong,
+  .recipe-placeholder strong
+) {
+  color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] .planned-meal,
+.app-shell[data-theme='dark'] .today-prep-section + .today-prep-section,
+.app-shell[data-theme='dark'] .recipe-ingredient-list li + li,
+.app-shell[data-theme='dark'] .mp-modal-actions {
+  border-color: var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .planned-meal {
+  background-color: var(--dark-surface-raised);
+}
+
+.app-shell[data-theme='dark'] .planned-meal-name,
+.app-shell[data-theme='dark'] .next-meal-name {
+  color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] .planned-meal-step-number {
+  color: #a7d2af;
+}
+
+.app-shell[data-theme='dark'] .planned-meal-step-number:hover {
+background: #35483a;
+}
+
+.app-shell[data-theme='dark'] .planned-meal-steps li.complete .planned-meal-step-number {
+color: #fff;
+background: #477354;
+}
+
+.app-shell[data-theme='dark'] .planned-meal-steps li.complete .planned-meal-step-text {
+  color: var(--dark-muted);
+}
+
+.app-shell[data-theme='dark'] .dashboard-empty-state {
+  border-color: var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .settings-card-header {
+  border-color: var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .settings-card-icon,
+.app-shell[data-theme='dark'] .dashboard-icon-wrap,
+.app-shell[data-theme='dark'] .dashboard-empty-icon,
+.app-shell[data-theme='dark'] .quick-action-icon,
+.app-shell[data-theme='dark'] .recipe-stats div {
+  color: #a7d2af;
+  background-color: var(--dark-surface-raised);
+}
+
+.app-shell[data-theme='dark'] .recipe-tag {
+  color: #173b2b;
+  background: rgb(229 239 230 / 94%);
+}
+
+.app-shell[data-theme='dark'] .grocery-info {
+  background: #352e20;
+}
+
+.app-shell[data-theme='dark'] .grocery-info strong,
+.app-shell[data-theme='dark'] .grocery-info p,
+.app-shell[data-theme='dark'] .info-icon {
+  color: #ead9b5;
+}
+
+.app-shell[data-theme='dark'] .info-icon {
+  background: #493d27;
+}
+
+.app-shell[data-theme='dark'] .grocery-category-summary {
+  border-color: var(--dark-border);
+  background: var(--dark-surface-raised);
+}
+
+.app-shell[data-theme='dark'] .grocery-category-summary:hover {
+  background: var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .grocery-category-name {
+  color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] .grocery-category-count {
+  color: var(--dark-text);
+  background: var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .grocery-category-chevron {
+  border-right-color: var(--dark-muted);
+  border-bottom-color: var(--dark-muted);
+}
+
+.app-shell[data-theme='dark'] .grocery-item.needs-more {
+  border-color: #765a3c;
+  background: #30271f;
+}
+
+.app-shell[data-theme='dark'] .shopping-progress {
+  border: 1px solid var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .progress-bar {
+  background: #39483e;
+}
+
+.app-shell[data-theme='dark'] .progress-top h2,
+.app-shell[data-theme='dark'] .progress-top h3 {
+  color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] .progress-label,
+.app-shell[data-theme='dark'] .progress-numbers span {
+  color: var(--dark-muted);
+}
+
+.app-shell[data-theme='dark'] .progress-numbers strong {
+  color: #b4d2ba;
+}
+
+.app-shell[data-theme='dark'] .progress-fill {
+  background: #82a98b;
+}
+
+.app-shell[data-theme='dark'] .settings-segment input:checked + span {
+  color: #183d2b;
+  background: #cfe3d2;
+}
+
+.app-shell[data-theme='dark'] :is(
+  .summary-value,
+  .dashboard-summary-hint,
+  .dashboard-text-action,
+  .today-meal-link,
+  .planned-meal-today .planned-meal-day,
+  .mp-change-week:hover,
+  .mp-add-ingredient,
+  .mp-slot-conflict button,
+  .recipe-back-link:hover
+) {
+  color: #a7d2af;
+}
+
+.app-shell[data-theme='dark'] .status-purchased {
+  color: #8fd39e;
+}
+
+.app-shell[data-theme='dark'] .status-needed {
+  color: #f0c46e;
+}
+
+.app-shell[data-theme='dark'] .status-needs-more {
+  color: #f0988c;
+}
+
+.app-shell[data-theme='dark'] .settings-segment:hover span,
+.app-shell[data-theme='dark'] .mp-week-range {
+  color: #a7d2af;
 }

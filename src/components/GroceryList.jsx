@@ -1,7 +1,7 @@
 import { useTranslation } from '../i18n/useTranslation.js';
 
 function GroceryList({
-  items,
+  groups,
   purchaseWeekKey,
   total,
   purchasedCount,
@@ -64,69 +64,88 @@ function GroceryList({
           <span>{total} {t('items')}</span>
         </div>
 
-        {items.length === 0 ? (
+        {groups.length === 0 ? (
           <div className="empty-grocery">
             <div className="empty-icon" aria-hidden="true">🛒</div>
             <h3>{t('No groceries needed yet')}</h3>
             <p>{t('Add meals in the Meal Planner to add their ingredients to this list.')}</p>
           </div>
         ) : (
-          <ul className="grocery-items">
-            {items.map((item) => {
-              const isPurchased = item.status === 'purchased';
-              const isNeedsMore = item.status === 'needs-more';
+          groups.map((group) => (
+            <details className="grocery-category" key={group.category} open>
+              <summary
+                className="grocery-category-summary"
+                aria-label={t('{category}, {purchased} of {total} purchased', {
+                  category: t(group.category),
+                  purchased: group.purchasedCount,
+                  total: group.total,
+                })}
+              >
+                <span className="grocery-category-name">{t(group.category)}</span>
+                <span className="grocery-category-count" aria-hidden="true">
+                  {group.purchasedCount}/{group.total}
+                </span>
+                <span className="grocery-category-chevron" aria-hidden="true" />
+              </summary>
 
-              return (
-                <li
-                  className={`grocery-item${isPurchased ? ' purchased' : ''}${isNeedsMore ? ' needs-more' : ''}`}
-                  key={item.key}
-                >
-                  <input
-                    className="purchase-check"
-                    type="checkbox"
-                    checked={isPurchased}
-                    aria-label={t(
-                      isPurchased ? 'Mark {name} as not purchased' : 'Mark {name} as purchased',
-                      { name: item.name }
-                    )}
-                    onChange={() => onTogglePurchased(purchaseWeekKey, item)}
-                  />
+              <ul className="grocery-items">
+                {group.items.map((item) => {
+                  const isPurchased = item.status === 'purchased';
+                  const isNeedsMore = item.status === 'needs-more';
 
-                  <div className="grocery-item-info">
-                    <strong>{item.name}</strong>
-                    {item.quantity && <span>{item.quantity}</span>}
-                    <span className="grocery-source-label">{t('Needed for')}:</span>
-                    <ul
-                      className="grocery-source-list"
-                      aria-label={t('Planned meals requiring {name}', { name: item.name })}
+                  return (
+                    <li
+                      className={`grocery-item${isPurchased ? ' purchased' : ''}${isNeedsMore ? ' needs-more' : ''}`}
+                      key={item.key}
                     >
-                      {item.sources.map((source) => (
-                        <li key={`${source.mealId}-${source.category}`}>
-                          {source.mealName} — {t(source.category)} ({source.date})
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                      <input
+                        className="purchase-check"
+                        type="checkbox"
+                        checked={isPurchased}
+                        aria-label={t(
+                          isPurchased ? 'Mark {name} as not purchased' : 'Mark {name} as purchased',
+                          { name: item.name }
+                        )}
+                        onChange={() => onTogglePurchased(purchaseWeekKey, item)}
+                      />
 
-                  <span
-                    className={`grocery-status ${
-                      isPurchased
-                        ? 'status-purchased'
-                        : isNeedsMore
-                          ? 'status-needs-more'
-                          : 'status-needed'
-                    }`}
-                  >
-                    {isPurchased
-                      ? t('Purchased')
-                      : isNeedsMore
-                        ? t('Needs more')
-                        : t('To buy')}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+                      <div className="grocery-item-info">
+                        <strong>{item.name}</strong>
+                        {item.quantity && <span>{item.quantity}</span>}
+                        <span className="grocery-source-label">{t('Needed for')}:</span>
+                        <ul
+                          className="grocery-source-list"
+                          aria-label={t('Planned meals requiring {name}', { name: item.name })}
+                        >
+                          {item.sources.map((source) => (
+                            <li key={`${source.mealId}-${source.category}`}>
+                              {source.mealName} — {t(source.category)} ({source.date})
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <span
+                        className={`grocery-status ${
+                          isPurchased
+                            ? 'status-purchased'
+                            : isNeedsMore
+                              ? 'status-needs-more'
+                              : 'status-needed'
+                        }`}
+                      >
+                        {isPurchased
+                          ? t('Purchased')
+                          : isNeedsMore
+                            ? t('Needs more')
+                            : t('To buy')}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          ))
         )}
       </section>
     </div>

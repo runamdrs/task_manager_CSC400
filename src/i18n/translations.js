@@ -47,6 +47,17 @@ const translations = {
     'Add your grocery items here. Later, planned recipes will automatically add their ingredients and combine duplicate items.':
       'Añade aquí los productos que necesitas. Más adelante, las recetas planificadas añadirán sus ingredientes y combinarán los productos repetidos.',
     'Grocery Items': 'Productos de la compra',
+    // Grocery aisle categories
+    Produce: 'Frutas y verduras',
+    'Meat & Seafood': 'Carne y pescado',
+    'Dairy & Eggs': 'Lácteos y huevos',
+    Bakery: 'Panadería',
+    Pantry: 'Despensa',
+    'Spices & Seasoning': 'Especias y condimentos',
+    Frozen: 'Congelados',
+    Other: 'Otros',
+    '{category}, {purchased} of {total} purchased':
+      '{category}, {purchased} de {total} comprados',
     'Your grocery list is empty': 'Tu lista de compras está vacía',
     'Add your first grocery item to get started.':
       'Añade tu primer producto para empezar.',
@@ -100,6 +111,14 @@ const translations = {
     "Add a meal to today's plan to see its shopping and meals here.":
       'Añade una comida al plan de hoy para ver aquí sus compras y comidas.',
     'Grocery Shopping': 'Compra de alimentos',
+    'View Recipe Steps': 'Ver pasos de la receta',
+    'Cooking Steps': 'Pasos de cocina',
+    'Click a step number to mark it complete.': 'Haz clic en el número de un paso para marcarlo como completado.',
+    'Mark step {number} complete': 'Marcar el paso {number} como completado',
+    'Mark step {number} incomplete': 'Marcar el paso {number} como incompleto',
+    'Next Meal': 'Próxima comida',
+    'No upcoming meals planned.': 'No hay próximas comidas planificadas.',
+    'No recipe steps available for this meal yet.': 'Aún no hay pasos de receta para esta comida.',
     "Today's meals don't list any ingredients yet.": 'Las comidas de hoy aún no tienen ingredientes.',
     "Everything for today's meals is purchased.": 'Ya compraste todo lo necesario para hoy.',
     'More needed: {quantity} for the week': 'Hace falta más: {quantity} para esta semana',
@@ -108,7 +127,6 @@ const translations = {
     'No {filter} tasks.': 'No hay tareas {filter}.',
     'No active tasks.': 'No hay tareas activas.',
     'No completed tasks.': 'No hay tareas completadas.',
-    'Open TaskFlow task manager': 'Abrir el administrador de tareas TaskFlow',
     'Filter tasks by status': 'Filtrar tareas por estado',
     All: 'Todas',
     Active: 'Activas',
@@ -213,6 +231,10 @@ const translations = {
     '03 — Recipe Library': '03 — BIBLIOTECA DE RECETAS',
     'Find something delicious to make.': 'Encuentra algo delicioso para cocinar.',
     'Add Recipe': 'Añadir receta',
+    'Select recipe': 'Elegir receta',
+    'Cancel selection': 'Cancelar selección',
+    'Select a recipe for your meal. It will be added to the selected day and meal category.':
+      'Elige una receta para tu comida. Se añadirá al día y tipo de comida seleccionados.',
     'CREATE A RECIPE': 'CREA UNA RECETA',
     'Recipe name': 'Nombre de la receta',
     'Recipe name is required.': 'El nombre de la receta es obligatorio.',
@@ -282,12 +304,23 @@ const translations = {
     'Prep and Cook': 'Preparación y cocción',
     '{count} planned': '{count} planificadas',
     Settings: 'Configuración',
-    'Choose your language and personalize SmartPrep.':
-      'Elige tu idioma y personaliza SmartPrep.',
+    'Choose your language, theme, and calendar preferences.':
+      'Elige tu idioma, tema y preferencias del calendario.',
     Preferences: 'Preferencias',
     Language: 'Idioma',
+    Font: 'Fuente',
+    Default: 'Predeterminada',
     'Choose the language used throughout SmartPrep.':
       'Elige el idioma que se usará en SmartPrep.',
+    'Customize your language, appearance, and calendar preferences.':
+      'Personaliza tu idioma, apariencia y preferencias del calendario.',
+    Appearance: 'Apariencia',
+    'Choose light or dark mode for SmartPrep.':
+      'Elige el modo claro u oscuro para SmartPrep.',
+    'Light mode': 'Modo claro',
+    'Dark mode': 'Modo oscuro',
+    'Preference could not be saved: {error}':
+      'No se pudo guardar la preferencia: {error}',
     'First day of the week': 'Primer día de la semana',
     'Used across your meal planner and weekly summaries.':
       'Se usa en el planificador de comidas y los resúmenes semanales.',
@@ -298,6 +331,8 @@ const translations = {
     German: 'Alemán',
     'Language preference could not be saved: {error}':
       'No se pudo guardar el idioma: {error}',
+    'Font preference could not be saved: {error}':
+      'No se pudo guardar la fuente: {error}',
     'Your planned meals': 'Tus comidas planificadas',
     'Ingredients from planned meals': 'Ingredientes de las comidas planificadas',
     'No planned meals yet. Add meals in the Meal Planner to build your grocery list.':
@@ -346,6 +381,17 @@ const translations = {
     'Add your grocery items here. Later, planned recipes will automatically add their ingredients and combine duplicate items.':
       'Füge hier deine Einkaufsartikel hinzu. Später ergänzen geplante Rezepte automatisch ihre Zutaten und fassen doppelte Artikel zusammen.',
     'Grocery Items': 'Einkaufsartikel',
+    // Grocery aisle categories
+    Produce: 'Obst & Gemüse',
+    'Meat & Seafood': 'Fleisch & Fisch',
+    'Dairy & Eggs': 'Milchprodukte & Eier',
+    Bakery: 'Backwaren',
+    Pantry: 'Vorratskammer',
+    'Spices & Seasoning': 'Gewürze & Würzmittel',
+    Frozen: 'Tiefkühlware',
+    Other: 'Sonstiges',
+    '{category}, {purchased} of {total} purchased':
+      '{category}, {purchased} von {total} gekauft',
     'Your grocery list is empty': 'Deine Einkaufsliste ist leer',
     'Add your first grocery item to get started.':
       'Füge deinen ersten Einkaufsartikel hinzu.',
@@ -399,6 +445,14 @@ const translations = {
     "Add a meal to today's plan to see its shopping and meals here.":
       'Füge dem heutigen Plan eine Mahlzeit hinzu, um hier Einkäufe und Mahlzeiten zu sehen.',
     'Grocery Shopping': 'Einkaufen',
+    'View Recipe Steps': 'Rezeptschritte ansehen',
+    'Cooking Steps': 'Kochschritte',
+    'Click a step number to mark it complete.': 'Klicke auf die Schrittnummer, um den Schritt abzuhaken.',
+    'Mark step {number} complete': 'Schritt {number} als erledigt markieren',
+    'Mark step {number} incomplete': 'Schritt {number} als offen markieren',
+    'Next Meal': 'Nächste Mahlzeit',
+    'No upcoming meals planned.': 'Keine kommenden Mahlzeiten geplant.',
+    'No recipe steps available for this meal yet.': 'Für dieses Gericht sind noch keine Rezeptschritte verfügbar.',
     "Today's meals don't list any ingredients yet.": 'Für heutige Mahlzeiten sind noch keine Zutaten eingetragen.',
     "Everything for today's meals is purchased.": 'Alles für die heutigen Mahlzeiten ist eingekauft.',
     'More needed: {quantity} for the week': 'Zusätzlich benötigt: {quantity} für diese Woche',
@@ -407,7 +461,6 @@ const translations = {
     'No {filter} tasks.': 'Keine {filter} Aufgaben.',
     'No active tasks.': 'Keine offenen Aufgaben.',
     'No completed tasks.': 'Keine erledigten Aufgaben.',
-    'Open TaskFlow task manager': 'TaskFlow-Aufgabenverwaltung öffnen',
     'Filter tasks by status': 'Aufgaben nach Status filtern',
     All: 'Alle',
     Active: 'Offen',
@@ -511,6 +564,10 @@ const translations = {
     '03 — Recipe Library': '03 — REZEPTSAMMLUNG',
     'Find something delicious to make.': 'Finde etwas Leckeres zum Kochen.',
     'Add Recipe': 'Rezept hinzufügen',
+    'Select recipe': 'Rezept auswählen',
+    'Cancel selection': 'Auswahl abbrechen',
+    'Select a recipe for your meal. It will be added to the selected day and meal category.':
+      'Wähle ein Rezept für deine Mahlzeit. Es wird dem ausgewählten Tag und der Mahlzeitenkategorie hinzugefügt.',
     'CREATE A RECIPE': 'REZEPT ERSTELLEN',
     'Recipe name': 'Rezeptname',
     'Recipe name is required.': 'Der Rezeptname ist erforderlich.',
@@ -581,12 +638,23 @@ const translations = {
     'of {count} complete': 'von {count} erledigt',
     'Prep and Cook': 'Vorbereitung und Kochen',
     '{count} planned': '{count} geplant',
-    'Choose your language and personalize SmartPrep.':
-      'Wähle deine Sprache und passe SmartPrep an.',
+    'Choose your language, theme, and calendar preferences.':
+      'Wähle Sprache, Design und Kalendereinstellungen.',
     Preferences: 'Einstellungen',
     Language: 'Sprache',
+    Font: 'Schriftart',
+    Default: 'Standard',
     'Choose the language used throughout SmartPrep.':
       'Wähle die Sprache für SmartPrep.',
+    'Customize your language, appearance, and calendar preferences.':
+      'Passe Sprache, Darstellung und Kalendereinstellungen an.',
+    Appearance: 'Darstellung',
+    'Choose light or dark mode for SmartPrep.':
+      'Wähle den hellen oder dunklen Modus für SmartPrep.',
+    'Light mode': 'Heller Modus',
+    'Dark mode': 'Dunkler Modus',
+    'Preference could not be saved: {error}':
+      'Einstellung konnte nicht gespeichert werden: {error}',
     'First day of the week': 'Erster Wochentag',
     'Used across your meal planner and weekly summaries.':
       'Wird im Essensplaner und in Wochenübersichten verwendet.',
@@ -597,6 +665,8 @@ const translations = {
     German: 'Deutsch',
     'Language preference could not be saved: {error}':
       'Spracheinstellung konnte nicht gespeichert werden: {error}',
+    'Font preference could not be saved: {error}':
+      'Schrifteinstellung konnte nicht gespeichert werden: {error}',
     'Your planned meals': 'Deine geplanten Mahlzeiten',
     'Ingredients from planned meals': 'Zutaten aus geplanten Mahlzeiten',
     'No planned meals yet. Add meals in the Meal Planner to build your grocery list.':

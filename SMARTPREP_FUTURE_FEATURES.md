@@ -60,6 +60,12 @@ task data. It reads through shared selectors exposed by the owning features.
   new requirement changes status to `needs-more`.
 - The page shows all derived items, including purchased items, with controls to
   purchase or un-purchase them and source meals for each ingredient.
+- Items are grouped into collapsible grocery-aisle categories in
+  `GROCERY_CATEGORIES` order by `groupGroceryItemsByCategory()`. The category is
+  derived from the ingredient name by `src/utils/ingredientCategories.js` — it
+  is not stored on the ingredient, so free-form meal ingredients are
+  categorized too and no recipe data had to change. Unrecognized names fall to
+  `Other`; empty categories are not rendered.
 - **Manual add/delete choice: option (a), remove them.** Items must come from
   planned meals; the page directs users to add meals in the Meal Planner rather
   than offering prompt-based manual entries or deletions.
@@ -129,6 +135,7 @@ Derived grocery item shape:
   name: 'Garlic',
   quantity: '4 cloves',         // combined display quantity
   totals: { clove: 4 },
+  category: 'Produce',          // derived aisle, never stored
   sources: [                    // planned meals that need this ingredient
     { mealId, mealName, date, category, recipeId }
   ],
