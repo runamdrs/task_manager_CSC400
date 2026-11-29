@@ -111,6 +111,10 @@ const translations = {
     "Add a meal to today's plan to see its shopping and meals here.":
       'Añade una comida al plan de hoy para ver aquí sus compras y comidas.',
     'Grocery Shopping': 'Compra de alimentos',
+    'Cooking Steps': 'Pasos de cocina',
+    'Next Meal': 'Próxima comida',
+    'No upcoming meals planned.': 'No hay próximas comidas planificadas.',
+    'No recipe steps available for this meal yet.': 'Aún no hay pasos de receta para esta comida.',
     "Today's meals don't list any ingredients yet.": 'Las comidas de hoy aún no tienen ingredientes.',
     "Everything for today's meals is purchased.": 'Ya compraste todo lo necesario para hoy.',
     'More needed: {quantity} for the week': 'Hace falta más: {quantity} para esta semana',
@@ -408,6 +412,10 @@ const translations = {
     "Add a meal to today's plan to see its shopping and meals here.":
       'Füge dem heutigen Plan eine Mahlzeit hinzu, um hier Einkäufe und Mahlzeiten zu sehen.',
     'Grocery Shopping': 'Einkaufen',
+    'Cooking Steps': 'Kochschritte',
+    'Next Meal': 'Nächste Mahlzeit',
+    'No upcoming meals planned.': 'Keine kommenden Mahlzeiten geplant.',
+    'No recipe steps available for this meal yet.': 'Für dieses Gericht sind noch keine Rezeptschritte verfügbar.',
     "Today's meals don't list any ingredients yet.": 'Für heutige Mahlzeiten sind noch keine Zutaten eingetragen.',
     "Everything for today's meals is purchased.": 'Alles für die heutigen Mahlzeiten ist eingekauft.',
     'More needed: {quantity} for the week': 'Zusätzlich benötigt: {quantity} für diese Woche',

@@ -124,12 +124,31 @@ function PlannedMealsCard({ meals, onNavigate }) {
               }`}
               key={meal.id}
             >
-              <span className="planned-meal-day">
-                {meal.isToday ? t('Today') : meal.day}
-                {meal.isPast && <span className="visually-hidden"> ({t('past')})</span>}
-              </span>
-              <span className="planned-meal-type">{t(meal.type)}</span>
-              <span className="planned-meal-name">{meal.name}</span>
+              {meal.image ? (
+                <img className="planned-meal-image" src={meal.image} alt="" loading="lazy" />
+              ) : (
+                <span className="planned-meal-image planned-meal-image-placeholder" aria-hidden="true">
+                  <DashboardIcon name="calendar" className="dashboard-icon" />
+                </span>
+              )}
+              <div className="planned-meal-details">
+                <div className="planned-meal-meta">
+                  <span className="planned-meal-day">
+                    {meal.isToday ? t('Today') : meal.day}
+                    {meal.isPast && <span className="visually-hidden"> ({t('past')})</span>}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="planned-meal-type">{t(meal.type)}</span>
+                </div>
+                <p className="planned-meal-name">{meal.name}</p>
+                {(meal.preparationTime != null || meal.servings != null) && (
+                  <p className="planned-meal-summary">
+                    {meal.preparationTime != null && <span>{meal.preparationTime} {t('min')}</span>}
+                    {meal.preparationTime != null && meal.servings != null && <span aria-hidden="true"> · </span>}
+                    {meal.servings != null && <span>{meal.servings} {t('servings')}</span>}
+                  </p>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -186,7 +205,13 @@ function getGroceryNote(item, t) {
   return '';
 }
 
-function TodayPrepCard({ prep, purchaseWeekKey, recipesById, onToggleGroceryPurchased, onNavigate }) {
+function TodayPrepCard({
+  prep,
+  nextMeal,
+  purchaseWeekKey,
+  onToggleGroceryPurchased,
+  onNavigate,
+}) {
   const { t } = useTranslation();
 
   return (
@@ -205,80 +230,66 @@ function TodayPrepCard({ prep, purchaseWeekKey, recipesById, onToggleGroceryPurc
         </button>
       </div>
 
-      {prep.mealCount === 0 ? (
-        <div className="dashboard-placeholder">
-          <span className="dashboard-icon-wrap">
-            <DashboardIcon name="checklist" className="dashboard-icon" />
-          </span>
-          <div>
-            <h3>{t('Nothing planned for today.')}</h3>
-            <p>{t("Add a meal to today's plan to see its shopping and meals here.")}</p>
-          </div>
-        </div>
-      ) : (
-        <>
-          <div className="today-prep-section">
-            <h3 className="today-prep-heading">{t('Grocery Shopping')}</h3>
-            {prep.groceries.length === 0 ? (
-              <p className="today-prep-note">
-                {prep.ingredientCount === 0
-                  ? t("Today's meals don't list any ingredients yet.")
-                  : t("Everything for today's meals is purchased.")}
-              </p>
-            ) : (
-              <ul className="today-grocery-list">
-                {prep.groceries.map((item) => {
-                  const note = getGroceryNote(item, t);
-                  return (
-                    <li key={item.key}>
-                      <label className="today-grocery-item">
-                        <input
-                          type="checkbox"
-                          checked={false}
-                          aria-label={t('Mark {name} as purchased', { name: item.name })}
-                          onChange={() => onToggleGroceryPurchased(purchaseWeekKey, item.weeklyItem)}
-                        />
-                        <span>
-                          <span className="today-grocery-name">{item.name}</span>
-                          {item.quantity && (
-                            <span className="today-grocery-quantity"> – {item.quantity}</span>
-                          )}
-                          {note && <span className="today-grocery-note">{note}</span>}
-                        </span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-
-          {MEAL_CATEGORIES.filter((category) => prep.mealsByCategory[category].length > 0).map(
-            (category) => (
-              <div className="today-prep-section" key={category}>
-                <h3 className="today-prep-heading">{t(category)}</h3>
-                <ul className="today-meal-list">
-                  {prep.mealsByCategory[category].map((meal) => (
-                    <li key={meal.id}>
-                      {meal.recipeId && recipesById.has(meal.recipeId) ? (
-                        <button
-                          className="today-meal-link"
-                          type="button"
-                          onClick={() => onNavigate('recipes')}
-                        >
-                          {meal.name}
-                        </button>
-                      ) : (
-                        meal.name
+      <div className="today-prep-section">
+        <h3 className="today-prep-heading">{t('Grocery Shopping')}</h3>
+        {prep.groceries.length === 0 ? (
+          <p className="today-prep-note">
+            {prep.mealCount === 0
+              ? t('Nothing planned for today.')
+              : prep.ingredientCount === 0
+                ? t("Today's meals don't list any ingredients yet.")
+                : t("Everything for today's meals is purchased.")}
+          </p>
+        ) : (
+          <ul className="today-grocery-list">
+            {prep.groceries.map((item) => {
+              const note = getGroceryNote(item, t);
+              return (
+                <li key={item.key}>
+                  <label className="today-grocery-item">
+                    <input
+                      type="checkbox"
+                      checked={false}
+                      aria-label={t('Mark {name} as purchased', { name: item.name })}
+                      onChange={() => onToggleGroceryPurchased(purchaseWeekKey, item.weeklyItem)}
+                    />
+                    <span>
+                      <span className="today-grocery-name">{item.name}</span>
+                      {item.quantity && (
+                        <span className="today-grocery-quantity"> – {item.quantity}</span>
                       )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )
-          )}
-        </>
-      )}
+                      {note && <span className="today-grocery-note">{note}</span>}
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      <div className="today-prep-section cooking-steps-section">
+        <h3 className="today-prep-heading">{t('Cooking Steps')}</h3>
+        {nextMeal ? (
+          <>
+            <p className="next-meal-name">
+              <span className="next-meal-label">
+                {t('Next Meal')} · {nextMeal.day} · {t(nextMeal.category)}
+              </span>
+              {nextMeal.name}
+            </p>
+            {nextMeal.steps.length > 0 ? (
+              <ol className="planned-meal-steps">
+                {nextMeal.steps.map((step, index) => <li key={`${nextMeal.id}-${index}`}>{step}</li>)}
+              </ol>
+            ) : (
+              <p className="today-prep-note">{t('No recipe steps available for this meal yet.')}</p>
+            )}
+          </>
+        ) : (
+          <p className="today-prep-note">{t('No upcoming meals planned.')}</p>
+        )}
+      </div>
     </section>
   );
 }
@@ -328,10 +339,31 @@ function DashboardPage({
       day: getWeekdayName(meal.date, language),
       type: meal.category,
       name: meal.name,
+      image: meal.image || recipesById.get(meal.recipeId)?.imageUrl || '',
+      preparationTime: meal.preparationTime ?? null,
+      servings: recipesById.get(meal.recipeId)?.servings ?? null,
       // Date keys are YYYY-MM-DD, so string comparison matches date order.
       isPast: meal.date < todayKey,
       isToday: meal.date === todayKey,
     }));
+  const nextPlannedMeal = plannedMeals
+    .filter((meal) => meal.date >= todayKey)
+    .sort(
+      (a, b) =>
+        a.date.localeCompare(b.date) ||
+        MEAL_CATEGORIES.indexOf(a.category) - MEAL_CATEGORIES.indexOf(b.category)
+    )[0];
+  const nextMealRecipe = nextPlannedMeal && recipesById.get(nextPlannedMeal.recipeId);
+  const nextMeal = nextPlannedMeal
+    ? {
+        ...nextPlannedMeal,
+        day:
+          nextPlannedMeal.date === todayKey
+            ? t('Today')
+            : getWeekdayName(nextPlannedMeal.date, language),
+        steps: nextMealRecipe?.steps ?? [],
+      }
+    : null;
   const grocerySummary =
     weeklyGroceries.total === 0
       ? t('No groceries needed yet')
@@ -379,16 +411,6 @@ function DashboardPage({
           <GroceryProgressContent weekly={weeklyGroceries} />
         </SummaryCard>
         <SummaryCard
-          icon="checklist"
-          label="Prep Tasks"
-          destination="recipes"
-          hint="Explore prep options"
-          onNavigate={onNavigate}
-        >
-          <p className="summary-coming-soon">{t('Coming Soon')}</p>
-          <p className="summary-note">{t('Cooking tasks will appear here.')}</p>
-        </SummaryCard>
-        <SummaryCard
           icon="book"
           label="Recipes"
           destination="recipes"
@@ -405,8 +427,8 @@ function DashboardPage({
         <div className="dashboard-right-column">
           <TodayPrepCard
             prep={todayPrep}
+            nextMeal={nextMeal}
             purchaseWeekKey={weeklyGroceries.purchaseWeekKey}
-            recipesById={recipesById}
             onToggleGroceryPurchased={onToggleGroceryPurchased}
             onNavigate={onNavigate}
           />

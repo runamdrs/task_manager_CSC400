@@ -1751,7 +1751,7 @@ button {
 
 .dashboard-summary-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 15px;
   margin-bottom: 22px;
 }
@@ -1875,6 +1875,11 @@ button {
   font-weight: 500;
 }
 
+.weekly-meal-card .dashboard-section-heading h2 {
+  font-size: 16px;
+  white-space: nowrap;
+}
+
 .dashboard-text-action {
   flex: 0 0 auto;
   padding: 5px 0 5px 8px;
@@ -1891,7 +1896,7 @@ button {
 
 .planned-meal-list {
   display: grid;
-  gap: 0;
+  gap: 9px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1899,45 +1904,75 @@ button {
 
 .planned-meal {
   display: grid;
-  grid-template-columns: 90px 90px minmax(0, 1fr);
+  grid-template-columns: 78px minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  min-height: 58px;
-  border-top: 1px solid #eff0eb;
+  gap: 13px;
+  min-height: 86px;
+  padding: 9px;
+  border: 1px solid #eff0eb;
+  border-radius: 10px;
+  background: #fbfcf9;
+}
+
+.planned-meal-image {
+  display: grid;
+  width: 78px;
+  height: 68px;
+  place-items: center;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+.planned-meal-image-placeholder {
+  color: #74816f;
+  background: #edf2e9;
+}
+
+.planned-meal-details {
+  min-width: 0;
+}
+
+.planned-meal-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #898f84;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .planned-meal-day {
   color: #35473a;
-  font-size: 12px;
-  font-weight: 700;
 }
 
 .planned-meal-type {
-  width: fit-content;
-  padding: 4px 8px;
-  border-radius: 999px;
-  color: #6c796d;
-  background: #f2f4ef;
-  font-size: 10px;
+  color: inherit;
 }
 
 .planned-meal-name {
   overflow: hidden;
-  color: #4b554d;
+  margin: 5px 0 0;
+  color: #34443a;
   font-size: 13px;
+  font-weight: 700;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.planned-meal-summary {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 0;
+  color: #80877d;
+  font-size: 10px;
 }
 
 /* Earlier days this week stay visible but recede. */
-.planned-meal-past .planned-meal-day,
+.planned-meal-past .planned-meal-meta,
 .planned-meal-past .planned-meal-name {
   color: #667067;
-  font-weight: 400;
-}
-
-.planned-meal-past .planned-meal-type {
-  color: #667067;
-  background: transparent;
 }
 
 .planned-meal-today .planned-meal-day {
@@ -2016,6 +2051,56 @@ button {
   border-top: 1px solid #eff0eb;
 }
 
+.next-meal-name {
+  display: grid;
+  gap: 3px;
+  margin: 0 0 9px;
+  color: #34443a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.next-meal-label {
+  color: #818a7e;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.planned-meal-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: meal-step;
+}
+
+.planned-meal-steps li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  color: #3f4a41;
+  font-size: 12px;
+  line-height: 1.5;
+  counter-increment: meal-step;
+}
+
+.planned-meal-steps li::before {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border-radius: 50%;
+  color: #477354;
+  background: #edf4eb;
+  content: counter(meal-step);
+  font-size: 10px;
+  font-weight: 700;
+}
+
 .today-prep-heading {
   margin: 0 0 8px;
   color: #6c796d;
@@ -2031,8 +2116,7 @@ button {
   font-size: 12px;
 }
 
-.today-grocery-list,
-.today-meal-list {
+.today-grocery-list {
   display: grid;
   gap: 7px;
   margin: 0;
@@ -2067,27 +2151,6 @@ button {
   display: block;
   color: #858b82;
   font-size: 11px;
-}
-
-.today-meal-list li {
-  color: #3f4a41;
-  font-size: 13px;
-}
-
-.today-meal-link {
-  padding: 0;
-  border: 0;
-  color: #467052;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-.today-meal-link:hover {
-  color: #203e2c;
 }
 
 .legacy-task-manager {
@@ -2264,8 +2327,13 @@ button {
   }
 
   .planned-meal {
-    grid-template-columns: 70px 72px minmax(0, 1fr);
-    gap: 7px;
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .planned-meal-image {
+    width: 62px;
+    height: 62px;
   }
 
 }
@@ -3108,7 +3176,10 @@ body,
   .today-grocery-item,
   .today-grocery-quantity,
   .today-grocery-note,
-  .today-meal-list li,
+  .planned-meal-meta,
+  .planned-meal-summary,
+  .next-meal-label,
+  .planned-meal-steps li,
   .mp-eyebrow,
   .mp-subtitle,
   .mp-day-name,
@@ -3168,7 +3239,9 @@ body,
   .mp-day-column,
   .recipe-stats div,
   .dashboard-placeholder,
-  .planned-meal-type,
+  .planned-meal,
+  .planned-meal-image-placeholder,
+  .planned-meal-steps li::before,
   .grocery-actions button
 ) {
   background-color: var(--dark-surface-raised);
@@ -3248,6 +3321,15 @@ body,
 .app-shell[data-theme='dark'] .recipe-ingredient-list li + li,
 .app-shell[data-theme='dark'] .mp-modal-actions {
   border-color: var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .planned-meal {
+  background-color: var(--dark-surface-raised);
+}
+
+.app-shell[data-theme='dark'] .planned-meal-name,
+.app-shell[data-theme='dark'] .next-meal-name {
+  color: var(--dark-text);
 }
 
 .app-shell[data-theme='dark'] .dashboard-empty-state {
