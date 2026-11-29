@@ -1,12 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
 import {
   MEAL_CATEGORIES,
   getTodayPrep,
 } from '../selectors/grocery.js';
 import { getWeekdayName } from '../utils/dates.js';
-import TaskForm from './TaskForm.jsx';
-import TaskList from './TaskList.jsx';
 
 const ICON_PATHS = {
   calendar: (
@@ -209,8 +207,20 @@ function TodayPrepCard({
   purchaseWeekKey,
   onToggleGroceryPurchased,
   onNavigate,
+  onViewRecipe,
 }) {
   const { t } = useTranslation();
+  const [completedSteps, setCompletedSteps] = useState(() =>
+    nextMeal?.steps.map(() => false) ?? []
+  );
+
+  function toggleStep(index) {
+    setCompletedSteps((current) =>
+      current.map((completed, stepIndex) =>
+        stepIndex === index ? !completed : completed
+      )
+    );
+  }
 
   return (
     <section className="dashboard-card prep-tasks-card">
@@ -222,9 +232,9 @@ function TodayPrepCard({
         <button
           className="dashboard-text-action"
           type="button"
-          onClick={() => onNavigate('meal-planner')}
+          onClick={() => onNavigate('grocery-list')}
         >
-          {t('View Plan')} <span aria-hidden="true">→</span>
+          {t('Grocery List')} <span aria-hidden="true">→</span>
         </button>
       </div>
 
@@ -267,7 +277,18 @@ function TodayPrepCard({
       </div>
 
       <div className="today-prep-section cooking-steps-section">
-        <h3 className="today-prep-heading">{t('Cooking Steps')}</h3>
+        <div className="cooking-steps-heading">
+          <h3 className="today-prep-heading">{t('Cooking Steps')}</h3>
+          {nextMeal?.hasRecipe && (
+            <button
+              className="dashboard-text-action"
+              type="button"
+              onClick={() => onViewRecipe(nextMeal.recipeId)}
+            >
+              {t('View Recipe Steps')} <span aria-hidden="true">→</span>
+            </button>
+          )}
+        </div>
         {nextMeal ? (
           <>
             <p className="next-meal-name">
@@ -277,9 +298,36 @@ function TodayPrepCard({
               {nextMeal.name}
             </p>
             {nextMeal.steps.length > 0 ? (
-              <ol className="planned-meal-steps">
-                {nextMeal.steps.map((step, index) => <li key={`${nextMeal.id}-${index}`}>{step}</li>)}
-              </ol>
+              <>
+                <p className="cooking-steps-hint">
+                  {t('Click a step number to mark it complete.')}
+                </p>
+                <ol className="planned-meal-steps">
+                  {nextMeal.steps.map((step, index) => {
+                    const isComplete = completedSteps[index] ?? false;
+                    return (
+                      <li
+                        className={isComplete ? 'complete' : ''}
+                        key={`${nextMeal.id}-${index}`}
+                      >
+                        <button
+                          className="planned-meal-step-number"
+                          type="button"
+                          aria-label={t(
+                            isComplete ? 'Mark step {number} incomplete' : 'Mark step {number} complete',
+                            { number: index + 1 }
+                          )}
+                          aria-pressed={isComplete}
+                          onClick={() => toggleStep(index)}
+                        >
+                          {isComplete ? '✓' : index + 1}
+                        </button>
+                        <span className="planned-meal-step-text">{step}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </>
             ) : (
               <p className="today-prep-note">{t('No recipe steps available for this meal yet.')}</p>
             )}
@@ -301,15 +349,7 @@ function DashboardPage({
   currentHour,
   onToggleGroceryPurchased,
   onNavigate,
-  tasks,
-  taskFilter,
-  onTaskFilterChange,
-  onSave,
-  editingTask,
-  onCancelEdit,
-  onEdit,
-  onDelete,
-  onToggleComplete,
+  onViewRecipe,
 }) {
   const { t, language } = useTranslation();
   // The hour comes from App's once-a-minute clock so the greeting stays current.
@@ -360,6 +400,7 @@ function DashboardPage({
           nextPlannedMeal.date === todayKey
             ? t('Today')
             : getWeekdayName(nextPlannedMeal.date, language),
+        hasRecipe: Boolean(nextMealRecipe),
         steps: nextMealRecipe?.steps ?? [],
       }
     : null;
@@ -425,31 +466,17 @@ function DashboardPage({
         <PlannedMealsCard meals={weekMeals} onNavigate={onNavigate} />
         <div className="dashboard-right-column">
           <TodayPrepCard
+            key={nextMeal?.id ?? 'no-next-meal'}
             prep={todayPrep}
             nextMeal={nextMeal}
             purchaseWeekKey={weeklyGroceries.purchaseWeekKey}
             onToggleGroceryPurchased={onToggleGroceryPurchased}
             onNavigate={onNavigate}
+            onViewRecipe={onViewRecipe}
           />
         </div>
       </div>
 
-      <details className="legacy-task-manager">
-        <summary>{t('Open TaskFlow task manager')}</summary>
-        <TaskForm
-          onSubmit={onSave}
-          editingTask={editingTask}
-          onCancel={onCancelEdit}
-        />
-        <TaskList
-          tasks={tasks}
-          taskFilter={taskFilter}
-          onTaskFilterChange={onTaskFilterChange}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onToggleComplete={onToggleComplete}
-        />
-      </details>
     </div>
   );
 }

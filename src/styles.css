@@ -1824,8 +1824,7 @@ button {
 
 .dashboard-button:focus-visible,
 .dashboard-text-action:focus-visible,
-.dashboard-summary-card:focus-visible,
-.legacy-task-manager summary:focus-visible {
+.dashboard-summary-card:focus-visible {
   outline: 3px solid #a6c5a8;
   outline-offset: 3px;
 }
@@ -2137,6 +2136,23 @@ button {
   border-top: 1px solid #eff0eb;
 }
 
+.cooking-steps-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cooking-steps-heading .today-prep-heading {
+  margin: 0;
+}
+
+.cooking-steps-heading .dashboard-text-action {
+  padding: 2px 0;
+  font-size: 10px;
+}
+
 .next-meal-name {
   display: grid;
   gap: 3px;
@@ -2160,31 +2176,59 @@ button {
   margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: meal-step;
 }
 
 .planned-meal-steps li {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
+  grid-template-columns: 28px minmax(0, 1fr);
   align-items: start;
   gap: 8px;
   color: #3f4a41;
   font-size: 12px;
   line-height: 1.5;
-  counter-increment: meal-step;
 }
 
-.planned-meal-steps li::before {
+.planned-meal-step-number {
   display: grid;
-  width: 21px;
-  height: 21px;
+  width: 28px;
+  height: 28px;
   place-items: center;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   color: #477354;
   background: #edf4eb;
-  content: counter(meal-step);
+  font-family: var(--app-font-family);
   font-size: 10px;
   font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.planned-meal-step-number:hover {
+  transform: scale(1.06);
+  background: #dce9dc;
+}
+
+.planned-meal-step-number:focus-visible {
+  outline: 3px solid #a6c5a8;
+  outline-offset: 3px;
+}
+
+.planned-meal-steps li.complete .planned-meal-step-number {
+  color: #fff;
+  background: #477354;
+}
+
+.cooking-steps-hint {
+  margin: -3px 0 9px;
+  color: #7a8379;
+  font-size: 11px;
+}
+
+.planned-meal-steps li.complete .planned-meal-step-text {
+  color: #737b75;
+  text-decoration: line-through;
 }
 
 .today-prep-heading {
@@ -2237,26 +2281,6 @@ button {
   display: block;
   color: #858b82;
   font-size: 11px;
-}
-
-.legacy-task-manager {
-  margin-top: 26px;
-  border-top: 1px solid #e4e6de;
-  color: #5c695e;
-}
-
-.legacy-task-manager summary {
-  width: fit-content;
-  padding: 12px 0;
-  color: #59715e;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.legacy-task-manager .task-form {
-  border-color: #e4e6de;
-  border-radius: 10px;
 }
 
 @media (max-width: 680px) {
@@ -3259,6 +3283,7 @@ body,
   .dashboard-placeholder p,
   .today-prep-heading,
   .today-prep-note,
+  .cooking-steps-hint,
   .today-grocery-item,
   .today-grocery-quantity,
   .today-grocery-note,
@@ -3327,7 +3352,7 @@ body,
   .dashboard-placeholder,
   .planned-meal,
   .planned-meal-image-placeholder,
-  .planned-meal-steps li::before,
+  .planned-meal-step-number,
   .grocery-actions button
 ) {
   background-color: var(--dark-surface-raised);
@@ -3416,6 +3441,23 @@ body,
 .app-shell[data-theme='dark'] .planned-meal-name,
 .app-shell[data-theme='dark'] .next-meal-name {
   color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] .planned-meal-step-number {
+  color: #a7d2af;
+}
+
+.app-shell[data-theme='dark'] .planned-meal-step-number:hover {
+background: #35483a;
+}
+
+.app-shell[data-theme='dark'] .planned-meal-steps li.complete .planned-meal-step-number {
+color: #fff;
+background: #477354;
+}
+
+.app-shell[data-theme='dark'] .planned-meal-steps li.complete .planned-meal-step-text {
+  color: var(--dark-muted);
 }
 
 .app-shell[data-theme='dark'] .dashboard-empty-state {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
 import { scaleQuantityText } from '../utils/quantityParser.js';
 
@@ -22,9 +22,12 @@ function StatIcon({ children }) {
 function RecipeDetail({
   recipe,
   onBack,
+  focusInstructionsRequestId,
+  isActive,
   onAddToPlan,
 }) {
   const { t } = useTranslation();
+  const instructionsHeadingRef = useRef(null);
   const totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
   const [checkedIngredients, setCheckedIngredients] = useState(() =>
     recipe.ingredients.map(() => false)
@@ -36,6 +39,12 @@ function RecipeDetail({
     () => completedSteps.filter(Boolean).length,
     [completedSteps]
   );
+
+  useEffect(() => {
+    if (!isActive || !focusInstructionsRequestId) return;
+    instructionsHeadingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    instructionsHeadingRef.current?.focus({ preventScroll: true });
+  }, [focusInstructionsRequestId, isActive]);
 
   function toggleIngredient(index) {
     setCheckedIngredients((current) =>
@@ -167,7 +176,9 @@ function RecipeDetail({
         <section className="recipe-detail-section" aria-labelledby="instructions-heading">
           <p className="recipe-section-slogan">{t('Prep and Cook')}</p>
           <div className="recipe-section-heading-row">
-            <h2 id="instructions-heading">{t('Cooking Instructions')}</h2>
+            <h2 id="instructions-heading" ref={instructionsHeadingRef} tabIndex={-1}>
+              {t('Cooking Instructions')}
+            </h2>
             <p className="recipe-step-progress">
               {completedStepCount} {t('of {count} complete', { count: recipe.steps.length })}
             </p>
