@@ -21,8 +21,11 @@ describe('preferencesStorage', () => {
   });
 
   it('defaults to a Sunday start for a new user', () => {
-    expect(loadPreferences().firstDayOfWeek).toBe('sunday');
-    expect(loadPreferences().theme).toBe('light');
+    expect(loadPreferences()).toEqual({
+      firstDayOfWeek: 'sunday',
+      fontFamily: 'default',
+      theme: 'light',
+    });
   });
 
   it('round-trips the saved first day of the week', () => {
@@ -30,21 +33,55 @@ describe('preferencesStorage', () => {
     expect(loadPreferences().firstDayOfWeek).toBe('monday');
   });
 
-  it('round-trips the saved theme', () => {
-    savePreferences({ firstDayOfWeek: 'sunday', theme: 'dark' });
-    expect(loadPreferences().theme).toBe('dark');
-  });
+  it.each(['default', 'inter', 'roboto', 'open-sans', 'merriweather', 'poppins'])(
+    'round-trips the %s font preference',
+    (fontFamily) => {
+      savePreferences({ firstDayOfWeek: 'monday', fontFamily });
+      expect(loadPreferences()).toEqual({
+        firstDayOfWeek: 'monday',
+        fontFamily,
+        theme: 'light',
+      });
+    }
+  );
 
-  it('falls back to Sunday for invalid or corrupted data', () => {
+  it('falls back to defaults for invalid or corrupted data', () => {
     localStorage.setItem(
       'smartprep-preferences',
-      JSON.stringify({ firstDayOfWeek: 'friday', theme: 'sepia' })
+      JSON.stringify({ firstDayOfWeek: 'friday', fontFamily: 'comic-sans', theme: 'sepia' })
     );
-    expect(loadPreferences().firstDayOfWeek).toBe('sunday');
-    expect(loadPreferences().theme).toBe('light');
+    expect(loadPreferences()).toEqual({
+      firstDayOfWeek: 'sunday',
+      fontFamily: 'default',
+      theme: 'light',
+    });
 
     localStorage.setItem('smartprep-preferences', '{not json');
-    expect(loadPreferences().firstDayOfWeek).toBe('sunday');
-    expect(loadPreferences().theme).toBe('light');
+    expect(loadPreferences()).toEqual({
+      firstDayOfWeek: 'sunday',
+      fontFamily: 'default',
+      theme: 'light',
+    });
+  });
+
+  it('round-trips the saved theme', () => {
+    savePreferences({ firstDayOfWeek: 'sunday', fontFamily: 'inter', theme: 'dark' });
+    expect(loadPreferences()).toEqual({
+      firstDayOfWeek: 'sunday',
+      fontFamily: 'inter',
+      theme: 'dark',
+    });
+  });
+
+  it('defaults an invalid theme without discarding other valid preferences', () => {
+    localStorage.setItem(
+      'smartprep-preferences',
+      JSON.stringify({ firstDayOfWeek: 'monday', fontFamily: 'roboto', theme: 'sepia' })
+    );
+    expect(loadPreferences()).toEqual({
+      firstDayOfWeek: 'monday',
+      fontFamily: 'roboto',
+      theme: 'light',
+    });
   });
 });

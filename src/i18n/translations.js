@@ -167,6 +167,7 @@ const translations = {
     Breakfast: 'Desayuno',
     Lunch: 'Almuerzo',
     Dinner: 'Cena',
+    Snack: 'Merienda',
     'Add meal': 'Añadir comida',
     'Add {category} for {weekday}, {date}': 'Añadir {category} para {weekday}, {date}',
     'REMOVE FROM YOUR PLAN': 'QUITAR DE TU PLAN',
@@ -192,6 +193,7 @@ const translations = {
     'e.g. Roasted vegetable bowl': 'p. ej., bol de verduras asadas',
     'Calendar date': 'Fecha del calendario',
     'Meal category': 'Tipo de comida',
+    'Choose a category': 'Elige una categoría',
     Ingredients: 'Ingredientes',
     'Add an ingredient name and an optional quantity.':
       'Añade el nombre de un ingrediente y, si quieres, la cantidad.',
@@ -230,6 +232,30 @@ const translations = {
     'Cancel selection': 'Cancelar selección',
     'Select a recipe for your meal. It will be added to the selected day and meal category.':
       'Elige una receta para tu comida. Se añadirá al día y tipo de comida seleccionados.',
+    'CREATE A RECIPE': 'CREA UNA RECETA',
+    'Recipe name': 'Nombre de la receta',
+    'Recipe name is required.': 'El nombre de la receta es obligatorio.',
+    'Meal category is required.': 'El tipo de comida es obligatorio.',
+    'Ingredients are required.': 'Los ingredientes son obligatorios.',
+    'Add an ingredient name and a quantity.': 'Añade el nombre y la cantidad de cada ingrediente.',
+    Quantity: 'Cantidad',
+    'Cooking instructions': 'Instrucciones de preparación',
+    'Cooking instructions are required.': 'Las instrucciones de preparación son obligatorias.',
+    'Enter each instruction on a separate line.': 'Escribe cada paso en una línea distinta.',
+    'Preparation time is required.': 'El tiempo de preparación es obligatorio.',
+    'Cook time': 'Tiempo de cocción',
+    'Cook time is required.': 'El tiempo de cocción es obligatorio.',
+    'Time must be a nonnegative whole number.': 'El tiempo debe ser un número entero igual o mayor que cero.',
+    Servings: 'Porciones',
+    'Servings is required.': 'El número de porciones es obligatorio.',
+    'Servings must be a positive whole number.': 'Las porciones deben ser un número entero positivo.',
+    'Food image is required.': 'La imagen del plato es obligatoria.',
+    'Dietary tags': 'Etiquetas dietéticas',
+    'Select any that apply.': 'Selecciona las que correspondan.',
+    'Save Recipe': 'Guardar receta',
+    'Saved recipes could not be loaded: {error}':
+      'No se pudieron cargar las recetas guardadas: {error}',
+    'Unknown error': 'Error desconocido',
     'Selected recipe could not be found.': 'No se encontró la receta seleccionada.',
     'Search and filter recipes': 'Buscar y filtrar recetas',
     'Search recipes': 'Buscar recetas',
@@ -279,6 +305,8 @@ const translations = {
       'Elige tu idioma, tema y preferencias del calendario.',
     Preferences: 'Preferencias',
     Language: 'Idioma',
+    Font: 'Fuente',
+    Default: 'Predeterminada',
     'Choose the language used throughout SmartPrep.':
       'Elige el idioma que se usará en SmartPrep.',
     'Customize your language, appearance, and calendar preferences.':
@@ -300,6 +328,8 @@ const translations = {
     German: 'Alemán',
     'Language preference could not be saved: {error}':
       'No se pudo guardar el idioma: {error}',
+    'Font preference could not be saved: {error}':
+      'No se pudo guardar la fuente: {error}',
     'Your planned meals': 'Tus comidas planificadas',
     'Ingredients from planned meals': 'Ingredientes de las comidas planificadas',
     'No planned meals yet. Add meals in the Meal Planner to build your grocery list.':
@@ -468,6 +498,7 @@ const translations = {
     Breakfast: 'Frühstück',
     Lunch: 'Mittagessen',
     Dinner: 'Abendessen',
+    Snack: 'Snack',
     'Add meal': 'Mahlzeit hinzufügen',
     'Add {category} for {weekday}, {date}': '{category} für {weekday}, {date} hinzufügen',
     'REMOVE FROM YOUR PLAN': 'AUS DEINEM PLAN ENTFERNEN',
@@ -493,6 +524,7 @@ const translations = {
     'e.g. Roasted vegetable bowl': 'z. B. geröstete Gemüse-Bowl',
     'Calendar date': 'Kalenderdatum',
     'Meal category': 'Mahlzeitenkategorie',
+    'Choose a category': 'Wähle eine Kategorie',
     Ingredients: 'Zutaten',
     'Add an ingredient name and an optional quantity.':
       'Füge einen Zutatenname und optional eine Menge hinzu.',
@@ -530,6 +562,31 @@ const translations = {
     'Cancel selection': 'Auswahl abbrechen',
     'Select a recipe for your meal. It will be added to the selected day and meal category.':
       'Wähle ein Rezept für deine Mahlzeit. Es wird dem ausgewählten Tag und der Mahlzeitenkategorie hinzugefügt.',
+    'CREATE A RECIPE': 'REZEPT ERSTELLEN',
+    'Recipe name': 'Rezeptname',
+    'Recipe name is required.': 'Der Rezeptname ist erforderlich.',
+    'Meal category is required.': 'Die Mahlzeitenkategorie ist erforderlich.',
+    'Ingredients are required.': 'Zutaten sind erforderlich.',
+    'Add an ingredient name and a quantity.': 'Gib für jede Zutat den Namen und die Menge ein.',
+    Quantity: 'Menge',
+    'Cooking instructions': 'Kochanleitung',
+    'Cooking instructions are required.': 'Die Kochanleitung ist erforderlich.',
+    'Enter each instruction on a separate line.': 'Gib jeden Schritt in einer eigenen Zeile ein.',
+    'Preparation time is required.': 'Die Vorbereitungszeit ist erforderlich.',
+    'Cook time': 'Kochzeit',
+    'Cook time is required.': 'Die Kochzeit ist erforderlich.',
+    'Time must be a nonnegative whole number.': 'Die Zeit muss eine nichtnegative ganze Zahl sein.',
+    Servings: 'Portionen',
+    'Servings is required.': 'Die Anzahl der Portionen ist erforderlich.',
+    'Servings must be a positive whole number.': 'Die Portionen müssen eine positive ganze Zahl sein.',
+    'Food image is required.': 'Ein Bild des Gerichts ist erforderlich.',
+    'Dietary tags': 'Ernährungstags',
+    'Select any that apply.': 'Wähle passende Angaben aus.',
+    'Save Recipe': 'Rezept speichern',
+    'Saved recipes could not be loaded: {error}':
+      'Gespeicherte Rezepte konnten nicht geladen werden: {error}',
+    'Recipe could not be saved: {error}': 'Rezept konnte nicht gespeichert werden: {error}',
+    'Unknown error': 'Unbekannter Fehler',
     'Selected recipe could not be found.':
       'Das ausgewählte Rezept wurde nicht gefunden.',
     'Search and filter recipes': 'Rezepte suchen und filtern',
@@ -579,6 +636,8 @@ const translations = {
       'Wähle Sprache, Design und Kalendereinstellungen.',
     Preferences: 'Einstellungen',
     Language: 'Sprache',
+    Font: 'Schriftart',
+    Default: 'Standard',
     'Choose the language used throughout SmartPrep.':
       'Wähle die Sprache für SmartPrep.',
     'Customize your language, appearance, and calendar preferences.':
@@ -600,6 +659,8 @@ const translations = {
     German: 'Deutsch',
     'Language preference could not be saved: {error}':
       'Spracheinstellung konnte nicht gespeichert werden: {error}',
+    'Font preference could not be saved: {error}':
+      'Schrifteinstellung konnte nicht gespeichert werden: {error}',
     'Your planned meals': 'Deine geplanten Mahlzeiten',
     'Ingredients from planned meals': 'Zutaten aus geplanten Mahlzeiten',
     'No planned meals yet. Add meals in the Meal Planner to build your grocery list.':

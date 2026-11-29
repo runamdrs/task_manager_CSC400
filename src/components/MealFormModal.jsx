@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
-
-const CATEGORIES = ['Breakfast', 'Lunch', 'Dinner'];
+import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
+import { createMealFromRecipe } from '../utils/recipeMeal.js';
+import { readImageFile } from '../utils/readImageFile.js';
 
 function createIngredient() {
   return { name: '', quantity: '' };
@@ -11,26 +12,36 @@ function MealFormModal({
   meal,
   initialDate,
   initialCategory,
+  initialRecipe,
   recipes,
   occupiedMeal,
-  selectionError,
   onClose,
   onSave,
   onEditOccupied,
-  onBrowseRecipes,
 }) {
   const { t } = useTranslation();
-  const [recipeId, setRecipeId] = useState(meal?.recipeId ?? '');
-  const [name, setName] = useState(meal?.name ?? '');
+  const initialRecipeMeal = initialRecipe
+    ? createMealFromRecipe(initialRecipe, initialDate, initialCategory)
+    : null;
+  const [recipeId, setRecipeId] = useState(meal?.recipeId ?? initialRecipeMeal?.recipeId ?? '');
+  const [name, setName] = useState(meal?.name ?? initialRecipeMeal?.name ?? '');
   const [date, setDate] = useState(meal?.date ?? initialDate);
   const [category, setCategory] = useState(meal?.category ?? initialCategory);
   const [ingredients, setIngredients] = useState(
-    meal?.ingredients?.length ? meal.ingredients : [createIngredient()]
+    meal?.ingredients?.length
+      ? meal.ingredients
+      : initialRecipeMeal
+        ? initialRecipeMeal.ingredients
+        : [createIngredient()]
   );
   const [preparationTime, setPreparationTime] = useState(
-    meal ? String(meal.preparationTime) : ''
+    meal
+      ? String(meal.preparationTime)
+      : initialRecipeMeal
+        ? String(initialRecipeMeal.preparationTime)
+        : ''
   );
-  const [image, setImage] = useState(meal?.image ?? '');
+  const [image, setImage] = useState(meal?.image ?? initialRecipeMeal?.image ?? '');
   const [error, setError] = useState('');
   const availableRecipes = recipes ?? [];
 
@@ -75,26 +86,22 @@ function MealFormModal({
   }
 
   function handleImageChange(event) {
+    const input = event.currentTarget;
     const file = event.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       setError(t('Choose an image file.'));
-      event.target.value = '';
+      input.value = '';
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setImage(reader.result);
+    readImageFile(file)
+      .then((image) => {
+        setImage(image);
         setError('');
-      } else {
-        setError(t('The selected image could not be read.'));
-      }
-    };
-    reader.onerror = () => setError(t('The selected image could not be read.'));
-    reader.readAsDataURL(file);
-    event.target.value = '';
+      })
+      .catch(() => setError(t('The selected image could not be read.')));
+    input.value = '';
   }
 
   function handleSubmit(event) {
@@ -111,7 +118,7 @@ function MealFormModal({
       setError(t('Choose a calendar date.'));
       return;
     }
-    if (!CATEGORIES.includes(category)) {
+    if (!MEAL_CATEGORIES.includes(category)) {
       setError(t('Choose a meal category.'));
       return;
     }
@@ -165,7 +172,7 @@ function MealFormModal({
           </button>
         </header>
 
-        <form className="mp-meal-form" onSubmit={handleSubmit}>
+        <form className="mp-meal-form" noValidate onSubmit={handleSubmit}>
           <label className="mp-form-field">
             <span>{t('Choose a recipe')}</span>
             <select value={recipeId} onChange={handleRecipeSelection}>
@@ -198,12 +205,22 @@ function MealFormModal({
           <div className="mp-form-row">
             <label className="mp-form-field">
               <span>{t('Calendar date')} <span className="mp-required">*</span></span>
-              <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+              <input
+                type="date"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+                required
+              />
             </label>
             <label className="mp-form-field">
               <span>{t('Meal category')} <span className="mp-required">*</span></span>
-              <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                {CATEGORIES.map((item) => <option key={item} value={item}>{t(item)}</option>)}
+              <select
+                value={category}
+                onChange={(event) => setCategory(event.target.value)}
+                required
+              >
+                <option value="">{t('Choose a category')}</option>
+                {MEAL_CATEGORIES.map((item) => <option key={item} value={item}>{t(item)}</option>)}
               </select>
             </label>
           </div>
@@ -290,21 +307,9 @@ function MealFormModal({
               </button>
             </div>
           )}
-          {selectionError && (
-            <p className="mp-error" role="alert">
-              {t(selectionError.key, selectionError.values)}
-            </p>
-          )}
           {error && <p className="mp-error" role="alert">{error}</p>}
 
           <div className="mp-modal-actions">
-            <button
-              type="button"
-              className="mp-button mp-button-secondary"
-              onClick={() => onBrowseRecipes({ date, category })}
-            >
-              {t('Browse recipes')}
-            </button>
             <button type="button" className="mp-button mp-button-secondary" onClick={onClose}>
               {t('Cancel')}
             </button>

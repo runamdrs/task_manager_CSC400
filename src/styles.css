@@ -3,10 +3,35 @@
   box-sizing: border-box;
 }
 
+:root {
+  --app-font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--app-font-family);
+}
+
+:root[data-font-family="inter"] {
+  --app-font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-font-family="roboto"] {
+  --app-font-family: Roboto, Arial, sans-serif;
+}
+
+:root[data-font-family="open-sans"] {
+  --app-font-family: "Open Sans", Arial, sans-serif;
+}
+
+:root[data-font-family="merriweather"] {
+  --app-font-family: Merriweather, Georgia, serif;
+}
+
+:root[data-font-family="poppins"] {
+  --app-font-family: Poppins, sans-serif;
+}
+
 /* Set the page-wide typography, spacing, and neutral color palette. */
 body {
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--app-font-family);
   line-height: 1.5;
   color: #26362e;
   background: #f7f7f1;
@@ -62,7 +87,7 @@ body {
 
 .brand-name {
   color: #fff;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 19px;
   font-weight: 700;
   line-height: 1.25;
@@ -70,7 +95,7 @@ body {
 
 .brand-tagline {
   color: #a9c1b4;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -82,7 +107,7 @@ body {
 .nav-heading {
   margin: 0 0 12px 10px;
   color: #91ad9f;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -108,7 +133,7 @@ body {
   border-radius: 9px;
   color: #c1d3c9;
   background: transparent;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
   font-weight: 600;
   text-align: left;
@@ -179,7 +204,7 @@ body {
 .eyebrow {
   margin: 0 0 6px;
   color: #4c765e;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -270,7 +295,7 @@ body {
   border-radius: 9px;
   background: #174735;
   color: #fff;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
   font-weight: 700;
 }
@@ -296,7 +321,7 @@ body {
   border: 0;
   background: transparent;
   color: #4c765e;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
   font-weight: 700;
 }
@@ -348,7 +373,7 @@ body {
   border: 1px solid #d8ded8;
   border-radius: 8px;
   font: inherit;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
 }
 
@@ -360,7 +385,7 @@ body {
   display: block;
   margin-bottom: 4px;
   color: #59645d;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   font-weight: 700;
 }
@@ -372,7 +397,7 @@ body {
   border: 1px solid #d8ded8;
   border-radius: 8px;
   background: #fff;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
 }
 
@@ -385,7 +410,7 @@ body {
 .recipe-results-count {
   margin: 0 0 14px;
   color: #737b75;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
 }
 
@@ -429,7 +454,7 @@ body {
   border-radius: 999px;
   background: rgb(255 255 255 / 92%);
   color: #244b3b;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   font-weight: 700;
 }
@@ -462,7 +487,7 @@ body {
   padding: 0;
   list-style: none;
   color: #59645d;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -483,7 +508,7 @@ body {
 .recipe-card-steps {
   margin: 0;
   color: #737b75;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -499,7 +524,7 @@ body {
   min-width: 0;
   padding: 9px 10px;
   border-radius: 8px;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
   font-weight: 700;
 }
@@ -534,7 +559,7 @@ body {
   border: 0;
   background: transparent;
   color: #4c765e;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
   font-weight: 700;
 }
@@ -610,7 +635,7 @@ body {
   gap: 5px;
   margin: 0 0 4px;
   color: #59645d;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   font-weight: 700;
 }
@@ -645,7 +670,7 @@ body {
 .recipe-section-slogan {
   margin: 0 0 4px;
   color: #8a6b4a;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -674,7 +699,7 @@ body {
   border: 1px solid #d8ded8;
   border-radius: 999px;
   color: #59645d;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -693,7 +718,7 @@ body {
 .recipe-step-progress {
   margin: 0;
   color: #737b75;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -714,7 +739,7 @@ body {
   align-items: center;
   padding: 10px 0;
   cursor: pointer;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 14px;
 }
 
@@ -755,7 +780,7 @@ body {
   border-radius: 50%;
   background: #edf4ed;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
   font-weight: 700;
 }
@@ -789,7 +814,7 @@ h2 {
   border-radius: 18px;
   background: #f7f6f0;
   color: #292e2b;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--app-font-family);
 }
 
 .app.meal-planner {
@@ -1195,6 +1220,10 @@ h2 {
   box-shadow: 0 22px 70px rgb(14 28 18 / 25%);
 }
 
+.recipe-form-modal {
+  width: min(100%, 760px);
+}
+
 .mp-confirm-dialog {
   width: min(100%, 420px);
   padding: 23px;
@@ -1268,6 +1297,7 @@ h2 {
 
 .mp-form-field input,
 .mp-form-field select,
+.mp-form-field textarea,
 .mp-ingredient-row input {
   width: 100%;
   min-width: 0;
@@ -1283,6 +1313,7 @@ h2 {
 
 .mp-form-field input:focus,
 .mp-form-field select:focus,
+.mp-form-field textarea:focus,
 .mp-ingredient-row input:focus {
   border-color: #6e957d;
   outline: 3px solid rgb(75 126 92 / 13%);
@@ -1301,6 +1332,61 @@ h2 {
 
 .mp-field-hint {
   margin: 3px 0 10px;
+}
+
+.recipe-instructions {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.recipe-total-time {
+  margin: -7px 0 0;
+  color: #536258;
+  font-size: 12px;
+}
+
+.recipe-total-time strong {
+  color: #174735;
+}
+
+.recipe-tag-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recipe-tag-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid #dfe4de;
+  border-radius: 7px;
+  background: #fff;
+  color: #465149;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.recipe-tag-option:hover {
+  border-color: #9ab4a1;
+}
+
+.recipe-tag-option:focus-within {
+  outline: 2px solid #4d8065;
+  outline-offset: 1px;
+}
+
+.recipe-tag-option input {
+  width: 15px;
+  min-height: 15px;
+  margin: 0;
+  accent-color: #35684b;
+}
+
+.mp-error ul {
+  margin: 0;
+  padding-left: 17px;
 }
 
 .mp-ingredients-fieldset {
@@ -1661,7 +1747,7 @@ button {
   padding: 34px clamp(22px, 4vw, 58px) 48px;
   color: #26362e;
   background: #f7f7f1;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--app-font-family);
 }
 
 .dashboard-header {
@@ -1675,7 +1761,7 @@ button {
 .dashboard-header h1 {
   margin: 0;
   color: #203b2e;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--app-font-family);
   font-size: clamp(30px, 3vw, 42px);
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -1812,7 +1898,7 @@ button {
 .summary-value {
   margin: 0;
   color: #234a35;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--app-font-family);
   font-size: 34px;
   line-height: 1.05;
 }
@@ -1870,7 +1956,7 @@ button {
 .dashboard-section-heading h2 {
   margin: 0;
   color: #2b3d31;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--app-font-family);
   font-size: 20px;
   font-weight: 500;
 }
@@ -2277,7 +2363,7 @@ button {
   }
 }
 
-.settings-language-select {
+.settings-select {
   min-width: 180px;
   padding: 9px 12px;
   border: 1px solid #d8ded8;
@@ -2287,7 +2373,7 @@ button {
   font: inherit;
 }
 
-.settings-language-select:focus-visible {
+.settings-select:focus-visible {
   outline: 2px solid #4d8065;
   outline-offset: 2px;
 }
@@ -2346,7 +2432,7 @@ button {
   padding: 34px clamp(22px, 4vw, 58px) 48px;
   color: #292e2b;
   background: #f7f6f0;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--app-font-family);
 }
 
 .settings-header {
@@ -2507,7 +2593,7 @@ button {
 .grocery-label {
   margin: 0 0 8px;
   color: #8a9d91;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -2517,7 +2603,7 @@ button {
 .grocery-header h2 {
   margin: 0;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 32px;
   line-height: 1.2;
 }
@@ -2525,7 +2611,7 @@ button {
 .grocery-description {
   margin: 8px 0 0;
   color: #6f7c75;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 14px;
 }
 
@@ -2556,7 +2642,7 @@ button {
 .progress-label {
   margin: 0 0 7px;
   color: #a9c1b4;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -2566,7 +2652,7 @@ button {
 .progress-top h3 {
   margin: 0;
   color: #fff;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 18px;
 }
 
@@ -2584,13 +2670,13 @@ button {
   display: block;
   margin-bottom: 3px;
   color: #a9c1b4;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 10px;
 }
 
 .progress-numbers strong {
   color: #fff;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 18px;
 }
 
@@ -2638,14 +2724,14 @@ button {
   display: block;
   margin-bottom: 4px;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
 }
 
 .grocery-info p {
   margin: 0;
   color: #6f7c75;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -2668,20 +2754,20 @@ button {
 .section-header h3 {
   margin: 0;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 16px;
 }
 
 .section-header h2 {
   margin: 0;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 16px;
 }
 
 .section-header span {
   color: #8a948f;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -2809,14 +2895,14 @@ button {
 
 .grocery-item-info strong {
   color: #25332d;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
 }
 
 .grocery-item-info span {
   margin-top: 2px;
   color: #8a948f;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
 }
 
@@ -2832,7 +2918,7 @@ button {
   margin: 3px 0 0;
   padding: 0;
   color: #6f7c75;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
   list-style: none;
 }
@@ -2843,7 +2929,7 @@ button {
 }
 
 .grocery-status {
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 10px;
   font-weight: 700;
 }
@@ -2877,7 +2963,7 @@ button {
   padding: 7px 10px;
   background: #edf3f0;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 10px;
   font-weight: 700;
   cursor: pointer;
@@ -2907,14 +2993,14 @@ button {
 .empty-grocery h3 {
   margin: 0 0 6px;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 16px;
 }
 
 .empty-grocery p {
   margin: 0 0 16px;
   color: #7d8782;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
 }
 
@@ -2934,14 +3020,14 @@ button {
 
 .recipe-placeholder strong {
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
 }
 
 .recipe-placeholder p {
   margin: 4px 0 0;
   color: #7d8782;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 11px;
 }
 
@@ -2951,7 +3037,7 @@ button {
   padding: 6px 10px;
   color: #347b59;
   background: #e8f2ec;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 10px;
   font-weight: 700;
 }
@@ -2996,7 +3082,7 @@ body,
 .grocery-page {
   color: #26362e;
   background-color: #f7f7f1;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--app-font-family);
 }
 
 .main-content {
@@ -3023,7 +3109,7 @@ body,
 .grocery-header h1,
 .recipe-detail-summary h1 {
   color: #203b2e;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--app-font-family);
   font-size: clamp(30px, 3vw, 42px);
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -3048,7 +3134,7 @@ body,
 .section-header h2,
 .recipe-section-heading-row h2 {
   color: #2b3d31;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--app-font-family);
   font-size: 20px;
   font-weight: 500;
 }
@@ -3067,7 +3153,7 @@ body,
 .progress-top h2,
 .progress-top h3 {
   color: #2b3d31;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--app-font-family);
   font-size: 20px;
   font-weight: 500;
 }

@@ -1,4 +1,5 @@
 import { useTranslation } from '../i18n/useTranslation.js';
+import { FONT_OPTIONS } from '../services/preferencesStorage.js';
 
 const LANGUAGE_OPTIONS = [
   { value: 'en', label: 'English' },
@@ -10,6 +11,15 @@ const FIRST_DAY_OPTIONS = [
   { value: 'monday', label: 'Monday' },
   { value: 'sunday', label: 'Sunday' },
 ];
+
+const FONT_LABELS = {
+  default: 'Default',
+  inter: 'Inter',
+  roboto: 'Roboto',
+  'open-sans': 'Open Sans',
+  merriweather: 'Merriweather',
+  poppins: 'Poppins',
+};
 
 const THEME_OPTIONS = [
   { value: 'light', label: 'Light mode' },
@@ -39,6 +49,8 @@ function SettingsPage({
   language,
   languageError,
   onLanguageChange,
+  fontFamily,
+  onFontFamilyChange,
   theme,
   onThemeChange,
   preferenceError,
@@ -77,12 +89,28 @@ function SettingsPage({
           </label>
           <select
             id="language-preference"
-            className="settings-language-select"
+            className="settings-select"
             value={language}
             onChange={(event) => onLanguageChange(event.target.value)}
           >
             {LANGUAGE_OPTIONS.map(({ value, label }) => (
               <option key={value} value={value}>{t(label)}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="settings-row">
+          <label className="settings-row-label" htmlFor="font-preference">
+            {t('Font')}
+          </label>
+          <select
+            id="font-preference"
+            className="settings-select"
+            value={fontFamily}
+            onChange={(event) => onFontFamilyChange(event.target.value)}
+          >
+            {FONT_OPTIONS.map((value) => (
+              <option key={value} value={value}>{t(FONT_LABELS[value])}</option>
             ))}
           </select>
         </div>

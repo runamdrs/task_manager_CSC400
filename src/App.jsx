@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import DashboardPage from './components/DashboardPage.jsx';
 import MealPlanner from './components/MealPlanner.jsx';
 import RecipesPage from './components/RecipesPage.jsx';
@@ -17,6 +17,11 @@ import {
   MEALS_STORAGE_KEY,
   savePlannedMeals,
 } from './services/mealPlannerStorage.js';
+import {
+  loadUserRecipes,
+  saveUserRecipes,
+  USER_RECIPES_STORAGE_KEY,
+} from './services/recipeStorage.js';
 import { loadPreferences, savePreferences } from './services/preferencesStorage.js';
 import { toDateKey } from './utils/dates.js';
 // Import the browser-storage helpers used to persist tasks between visits.
@@ -76,8 +81,20 @@ function readInitialPlannedMeals() {
   }
 }
 
+function readInitialRecipeState() {
+  try {
+    const userRecipes = loadUserRecipes();
+    return {
+      userRecipes,
+      recipes: [...RECIPES, ...userRecipes],
+      error: '',
+    };
+  } catch (error) {
+    return { userRecipes: [], recipes: RECIPES, error: error.message };
+  }
+}
+
 const PAGES = ['dashboard', 'meal-planner', 'recipes', 'grocery-list', 'settings'];
-const RECIPES_BY_ID = indexRecipes(RECIPES);
 
 function getPageFromHash() {
   // The URL hash (#recipes) is the source of truth for the current page, so
@@ -109,6 +126,13 @@ function App() {
   const [activePage, setActivePage] = useState(getPageFromHash);
   const [plannedMealState, setPlannedMealState] = useState(readInitialPlannedMeals);
   const { meals: plannedMeals, error: mealStorageError } = plannedMealState;
+  const [recipeState, setRecipeState] = useState(readInitialRecipeState);
+  const {
+    recipes,
+    userRecipes,
+    error: recipeStorageError,
+  } = recipeState;
+  const recipesById = useMemo(() => indexRecipes(recipes), [recipes]);
   const [language, setLanguage] = useState(loadLanguage);
   const [languageError, setLanguageError] = useState('');
   const [preferenceError, setPreferenceError] = useState('');
@@ -117,11 +141,15 @@ function App() {
   // App-wide preferences, including the calendar start day and theme.
   const [preferences, setPreferences] = useState(loadPreferences);
   const { todayKey, currentHour } = useClock();
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.fontFamily = preferences.fontFamily;
+  }, [preferences.fontFamily]);
   // Keep the complete task collection in component state.
 
   const weeklyGroceries = getWeeklyGroceries(
     plannedMeals,
-    RECIPES_BY_ID,
+    recipesById,
     groceryPurchases,
     todayKey,
     preferences.firstDayOfWeek
@@ -131,8 +159,7 @@ function App() {
   const [taskFilter, setTaskFilter] = useState('all');
   // Track the task currently being edited, or null while adding a task.
   const [editingTask, setEditingTask] = useState(null);
-  const [recipeSelectionMode, setRecipeSelectionMode] = useState(false);
-  const [recipeSelection, setRecipeSelection] = useState(null);
+  const [addToPlanRequest, setAddToPlanRequest] = useState(null);
 
   useEffect(() => {
     function handleStorage(event) {
@@ -141,6 +168,18 @@ function App() {
           setPlannedMealState({ meals: loadPlannedMeals(), error: '' });
         } catch (error) {
           setPlannedMealState({ meals: [], error: error.message });
+        }
+      }
+      if (event.key === null || event.key === USER_RECIPES_STORAGE_KEY) {
+        try {
+          const nextUserRecipes = loadUserRecipes();
+          setRecipeState({
+            userRecipes: nextUserRecipes,
+            recipes: [...RECIPES, ...nextUserRecipes],
+            error: '',
+          });
+        } catch (error) {
+          setRecipeState((current) => ({ ...current, error: error.message }));
         }
       }
       setGroceryPurchases(loadGroceryPurchases());
@@ -194,27 +233,36 @@ function App() {
     }
   }, [plannedMeals]);
 
-  const handleBrowseRecipes = useCallback(() => {
-    setRecipeSelectionMode(true);
-    handleNavigate('recipes');
-  }, [handleNavigate]);
-
-  const handleCancelRecipeSelection = useCallback(() => {
-    setRecipeSelectionMode(false);
-    handleNavigate('meal-planner');
-  }, [handleNavigate]);
-
-  const handleChooseRecipe = useCallback((recipeId) => {
-    setRecipeSelection({
+  const handleAddToPlan = useCallback((recipeId) => {
+    setAddToPlanRequest({
       recipeId,
       requestId: crypto.randomUUID(),
     });
-    setRecipeSelectionMode(false);
     handleNavigate('meal-planner');
   }, [handleNavigate]);
 
-  const handleRecipeApplied = useCallback((requestId) => {
-    setRecipeSelection((current) =>
+  const handleSaveRecipe = useCallback((recipeData) => {
+    if (recipeStorageError) {
+      return { ok: false, error: recipeStorageError };
+    }
+
+    const recipe = { id: crypto.randomUUID(), ...recipeData };
+    const updatedUserRecipes = [...userRecipes, recipe];
+    try {
+      saveUserRecipes(updatedUserRecipes);
+      setRecipeState({
+        userRecipes: updatedUserRecipes,
+        recipes: [...RECIPES, ...updatedUserRecipes],
+        error: '',
+      });
+      return { ok: true, recipe };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
+  }, [recipeStorageError, userRecipes]);
+
+  const handleAddToPlanRequestHandled = useCallback((requestId) => {
+    setAddToPlanRequest((current) =>
       current?.requestId === requestId ? null : current
     );
   }, []);
@@ -277,6 +325,10 @@ function App() {
 
   function handleThemeChange(theme) {
     handlePreferenceChange({ theme });
+  }
+
+  function handleFontFamilyChange(fontFamily) {
+    handlePreferenceChange({ fontFamily });
   }
 
   function handleSave(taskData) {
@@ -365,6 +417,8 @@ function App() {
           <DashboardPage
             plannedMeals={plannedMeals}
             weeklyGroceries={weeklyGroceries}
+            recipesById={recipesById}
+            recipeCount={recipes.length}
             todayKey={todayKey}
             currentHour={currentHour}
             onToggleGroceryPurchased={handleToggleGroceryPurchased}
@@ -383,23 +437,23 @@ function App() {
         <div className="page-panel" hidden={activePage !== 'meal-planner'}>
           <MealPlanner
             meals={plannedMeals}
-            recipes={RECIPES}
+            recipes={recipes}
             storageError={mealStorageError}
             onSaveMeal={handleSavePlannedMeal}
             onRemoveMeal={handleRemovePlannedMeal}
             firstDayOfWeek={preferences.firstDayOfWeek}
-            onBrowseRecipes={handleBrowseRecipes}
-            recipeSelection={recipeSelection}
-            onRecipeApplied={handleRecipeApplied}
+            addToPlanRequest={addToPlanRequest}
+            onAddToPlanRequestHandled={handleAddToPlanRequestHandled}
             onNavigate={handleNavigate}
           />
         </div>
         <div className="page-panel" hidden={activePage !== 'recipes'}>
           <RecipesPage
+            recipes={recipes}
             plannedMeals={plannedMeals}
-            recipeSelectionMode={recipeSelectionMode}
-            onChooseRecipe={handleChooseRecipe}
-            onCancelRecipeSelection={handleCancelRecipeSelection}
+            recipeStorageError={recipeStorageError}
+            onAddToPlan={handleAddToPlan}
+            onSaveRecipe={handleSaveRecipe}
           />
         </div>
         <div className="page-panel" hidden={activePage !== 'grocery-list'}>
@@ -417,6 +471,8 @@ function App() {
             language={language}
             languageError={languageError}
             onLanguageChange={handleLanguageChange}
+            fontFamily={preferences.fontFamily}
+            onFontFamilyChange={handleFontFamilyChange}
             theme={preferences.theme}
             onThemeChange={handleThemeChange}
             preferenceError={preferenceError}
