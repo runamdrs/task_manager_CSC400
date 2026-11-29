@@ -5,6 +5,10 @@ import { getPurchaseKey } from '../services/groceryStorage.js';
 import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
 import { fromDateKey, getWeekDateKeys } from '../utils/dates.js';
 import {
+  GROCERY_CATEGORIES,
+  getIngredientCategory,
+} from '../utils/ingredientCategories.js';
+import {
   isRequirementCovered,
   normalizeIngredientName,
   summarizeQuantities,
@@ -63,9 +67,48 @@ export function buildGroceryItems(meals, recipesById) {
   return [...grouped.values()]
     .map(({ key, name, quantities, sources }) => {
       const { display, totals } = summarizeQuantities(quantities);
-      return { key, name, quantity: display, totals, sources: [...sources.values()] };
+      return {
+        key,
+        name,
+        quantity: display,
+        totals,
+        category: getIngredientCategory(name),
+        sources: [...sources.values()],
+      };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * Groups grocery items into aisle categories for display, in
+ * `GROCERY_CATEGORIES` order. Categories with no items are omitted, so the
+ * page never renders an empty section, and each group carries its own
+ * purchased/total counts for its heading.
+ *
+ * Items keep the alphabetical order `buildGroceryItems` gave them.
+ */
+export function groupGroceryItemsByCategory(items) {
+  const byCategory = new Map();
+
+  items.forEach((item) => {
+    const category = GROCERY_CATEGORIES.includes(item.category)
+      ? item.category
+      : GROCERY_CATEGORIES[GROCERY_CATEGORIES.length - 1];
+    if (!byCategory.has(category)) byCategory.set(category, []);
+    byCategory.get(category).push(item);
+  });
+
+  return GROCERY_CATEGORIES.filter((category) => byCategory.has(category)).map(
+    (category) => {
+      const categoryItems = byCategory.get(category);
+      return {
+        category,
+        items: categoryItems,
+        total: categoryItems.length,
+        purchasedCount: categoryItems.filter((item) => item.status === 'purchased').length,
+      };
+    }
+  );
 }
 
 function getPurchaseStatus(item, record) {
@@ -102,6 +145,7 @@ export function getWeeklyGroceries(meals, recipesById, purchases, dateKey, first
     weekEnd: weekDates[6],
     weekMeals,
     items,
+    groups: groupGroceryItemsByCategory(items),
     total: items.length,
     purchasedCount,
     remaining: items.length - purchasedCount,

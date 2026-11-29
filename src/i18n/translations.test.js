@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GROCERY_CATEGORIES } from '../utils/ingredientCategories.js';
 import { translate } from './translations.js';
 
 describe('translations', () => {
@@ -18,5 +19,29 @@ describe('translations', () => {
     expect(translate('es', '“{name}” will be removed from your weekly plan.', {
       name: 'Mi receta',
     })).toBe('“Mi receta” se quitará de tu plan semanal.');
+  });
+
+  it('translates every grocery aisle category', () => {
+    GROCERY_CATEGORIES.forEach((category) => {
+      expect(translate('es', category)).not.toBe(category);
+      expect(translate('de', category)).not.toBe(category);
+    });
+    expect(translate('es', 'Produce')).toBe('Frutas y verduras');
+    expect(translate('de', 'Dairy & Eggs')).toBe('Milchprodukte & Eier');
+  });
+
+  it('interpolates the grocery category summary label', () => {
+    expect(translate('es', '{category}, {purchased} of {total} purchased', {
+      category: 'Frutas y verduras',
+      purchased: 2,
+      total: 5,
+    })).toBe('Frutas y verduras, 2 de 5 comprados');
+  });
+
+  it('translates the recipe-selection flow in every supported language', () => {
+    expect(translate('es', 'Select recipe')).toBe('Elegir receta');
+    expect(translate('de', 'Select recipe')).toBe('Rezept auswählen');
+    expect(translate('es', 'Cancel selection')).toBe('Cancelar selección');
+    expect(translate('de', 'Cancel selection')).toBe('Auswahl abbrechen');
   });
 });

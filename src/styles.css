@@ -2703,13 +2703,89 @@ button {
   font-size: 12px;
 }
 
+/* Grocery aisle categories */
+
+.grocery-category + .grocery-category {
+  margin-top: 10px;
+}
+
+.grocery-category-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e5e9e7;
+  border-radius: 8px;
+  background: #f6f9f7;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Hide the browser's own disclosure marker; the chevron below replaces it. */
+.grocery-category-summary::-webkit-details-marker {
+  display: none;
+}
+
+.grocery-category-summary::marker {
+  content: '';
+}
+
+.grocery-category-summary:hover {
+  background: #eef4f0;
+}
+
+.grocery-category-summary:focus-visible {
+  outline: 2px solid #4d8065;
+  outline-offset: 2px;
+}
+
+.grocery-category-name {
+  flex: 1;
+  color: #174735;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.grocery-category-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2ebe5;
+  color: #41604e;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.grocery-category-chevron {
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #6b7d72;
+  border-bottom: 2px solid #6b7d72;
+  transform: rotate(45deg);
+  transform-origin: center;
+  transition: transform 120ms ease;
+}
+
+.grocery-category[open] .grocery-category-chevron {
+  transform: rotate(-135deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grocery-category-chevron {
+    transition: none;
+  }
+}
+
 /* Grocery items */
 
 .grocery-items {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -3043,4 +3119,345 @@ body,
     min-height: auto;
     padding: 25px 16px 36px;
   }
+}
+
+.app-shell[data-theme='dark'] {
+  --dark-background: #151d18;
+  --dark-surface: #202a23;
+  --dark-surface-raised: #29362d;
+  --dark-border: #3a4a3f;
+  --dark-text: #e7eee8;
+  --dark-muted: #aab7ad;
+  min-height: 100vh;
+  color: var(--dark-text);
+  background: var(--dark-background);
+  color-scheme: dark;
+}
+
+.app-shell[data-theme='dark'] .main-content,
+.app-shell[data-theme='dark'] .dashboard-page.app,
+.app-shell[data-theme='dark'] .app.meal-planner-page,
+.app-shell[data-theme='dark'] .app.recipes-page,
+.app-shell[data-theme='dark'] .app.settings-page,
+.app-shell[data-theme='dark'] .grocery-page {
+  color: var(--dark-text);
+  background: var(--dark-background);
+}
+
+.app-shell[data-theme='dark'] .sidebar {
+  background: #102f24;
+}
+
+.app-shell[data-theme='dark'] .brand-mark {
+  background: #d7e7d9;
+}
+
+.app-shell[data-theme='dark'] .nav-item.active {
+  color: #173b2b;
+  background: #d7e7d9;
+}
+
+.app-shell[data-theme='dark'] :is(
+  .dashboard-header h1,
+  .dashboard-section-heading h2,
+  .mp-page-title,
+  .recipes-header-copy h1,
+  .recipe-detail-summary h1,
+  .settings-title,
+  .grocery-header h1,
+  .grocery-header h2,
+  .settings-card-title,
+  .section-header h2,
+  .recipe-section-heading-row h2,
+  .dashboard-empty-state h3,
+  .dashboard-placeholder h3,
+  .mp-day-date,
+  .mp-meal-name,
+  .recipe-card-body h3,
+  .recipe-stats dd,
+  .recipe-step-list p,
+  .empty-grocery h3
+) {
+  color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] :is(
+  .dashboard-eyebrow,
+  .dashboard-intro,
+  .summary-note,
+  .summary-coming-soon,
+  .dashboard-summary-title,
+  .dashboard-empty-state p,
+  .dashboard-placeholder p,
+  .today-prep-heading,
+  .today-prep-note,
+  .today-grocery-item,
+  .today-grocery-quantity,
+  .today-grocery-note,
+  .today-meal-list li,
+  .mp-eyebrow,
+  .mp-subtitle,
+  .mp-day-name,
+  .mp-category-label,
+  .mp-meal-time,
+  .mp-field-hint,
+  .mp-field-hint-inline,
+  .recipes-header-copy > p:last-child,
+  .recipe-filter-group label,
+  .recipe-results-count,
+  .recipe-card-meta,
+  .recipe-card-steps,
+  .recipe-detail-description,
+  .recipe-stats dt,
+  .recipe-step-progress,
+  .recipe-ingredient-amount,
+  .settings-subtitle,
+  .settings-card-subtitle,
+  .settings-row-description,
+  .settings-row-label,
+  .grocery-description,
+  .grocery-item-info strong,
+  .grocery-item-info span,
+  .grocery-source-list,
+  .empty-grocery p
+) {
+  color: var(--dark-muted);
+}
+
+.app-shell[data-theme='dark'] :is(
+  .dashboard-summary-card,
+  .dashboard-card,
+  .shopping-progress,
+  .settings-card,
+  .recipe-filters,
+  .recipe-card,
+  .recipe-detail-hero,
+  .recipe-detail-section,
+  .mp-week-toolbar,
+  .mp-week-picker,
+  .mp-day-header,
+  .mp-meal-card,
+  .mp-modal,
+  .mp-confirm-dialog,
+  .grocery-section,
+  .grocery-item,
+  .recipe-placeholder,
+  .task-form,
+  .task-item
+) {
+  border-color: var(--dark-border);
+  background-color: var(--dark-surface);
+  color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] :is(
+  .mp-day-column,
+  .recipe-stats div,
+  .dashboard-placeholder,
+  .planned-meal-type,
+  .grocery-actions button
+) {
+  background-color: var(--dark-surface-raised);
+}
+
+.app-shell[data-theme='dark'] :is(
+  .mp-day-header,
+  .mp-meal-card,
+  .mp-week-picker,
+  .mp-icon-button,
+  .mp-form-field input,
+  .mp-form-field select,
+  .mp-ingredient-row input,
+  .recipe-search input,
+  .recipe-filter-group select,
+  .recipe-btn-secondary,
+  .recipe-stats div,
+  .recipe-servings-toggle,
+  .settings-language-select,
+  .settings-segmented,
+  .grocery-item,
+  .task-form,
+  .task-item
+) {
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+  background-color: var(--dark-surface);
+}
+
+.app-shell[data-theme='dark'] :is(
+  .mp-empty-slot,
+  .mp-icon-button:hover,
+  .mp-button-secondary,
+  .dashboard-button-secondary,
+  .recipe-btn-secondary:hover,
+  .settings-segmented
+) {
+  border-color: var(--dark-border);
+  color: var(--dark-muted);
+  background-color: var(--dark-surface-raised);
+}
+
+.app-shell[data-theme='dark'] :is(
+  .mp-form-field input,
+  .mp-form-field select,
+  .mp-ingredient-row input,
+  .mp-week-picker input,
+  .recipe-search input,
+  .recipe-filter-group select,
+  .settings-language-select,
+  .form-field input,
+  .form-field textarea,
+  .form-field select
+) {
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+  background-color: #18221b;
+}
+
+.app-shell[data-theme='dark'] :is(
+  .mp-week-range,
+  .mp-meal-count strong,
+  .mp-form-field,
+  .mp-ingredients-fieldset legend,
+  .recipe-back-link,
+  .recipe-servings-toggle,
+  .recipe-btn-secondary,
+  .section-header h3,
+  .grocery-item-info strong,
+  .recipe-placeholder strong
+) {
+  color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] .planned-meal,
+.app-shell[data-theme='dark'] .today-prep-section + .today-prep-section,
+.app-shell[data-theme='dark'] .recipe-ingredient-list li + li,
+.app-shell[data-theme='dark'] .mp-modal-actions {
+  border-color: var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .dashboard-empty-state {
+  border-color: var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .settings-card-header {
+  border-color: var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .settings-card-icon,
+.app-shell[data-theme='dark'] .dashboard-icon-wrap,
+.app-shell[data-theme='dark'] .dashboard-empty-icon,
+.app-shell[data-theme='dark'] .quick-action-icon,
+.app-shell[data-theme='dark'] .recipe-stats div {
+  color: #a7d2af;
+  background-color: var(--dark-surface-raised);
+}
+
+.app-shell[data-theme='dark'] .recipe-tag {
+  color: #173b2b;
+  background: rgb(229 239 230 / 94%);
+}
+
+.app-shell[data-theme='dark'] .grocery-info {
+  background: #352e20;
+}
+
+.app-shell[data-theme='dark'] .grocery-info strong,
+.app-shell[data-theme='dark'] .grocery-info p,
+.app-shell[data-theme='dark'] .info-icon {
+  color: #ead9b5;
+}
+
+.app-shell[data-theme='dark'] .info-icon {
+  background: #493d27;
+}
+
+.app-shell[data-theme='dark'] .grocery-category-summary {
+  border-color: var(--dark-border);
+  background: var(--dark-surface-raised);
+}
+
+.app-shell[data-theme='dark'] .grocery-category-summary:hover {
+  background: var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .grocery-category-name {
+  color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] .grocery-category-count {
+  color: var(--dark-text);
+  background: var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .grocery-category-chevron {
+  border-right-color: var(--dark-muted);
+  border-bottom-color: var(--dark-muted);
+}
+
+.app-shell[data-theme='dark'] .grocery-item.needs-more {
+  border-color: #765a3c;
+  background: #30271f;
+}
+
+.app-shell[data-theme='dark'] .shopping-progress {
+  border: 1px solid var(--dark-border);
+}
+
+.app-shell[data-theme='dark'] .progress-bar {
+  background: #39483e;
+}
+
+.app-shell[data-theme='dark'] .progress-top h2,
+.app-shell[data-theme='dark'] .progress-top h3 {
+  color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] .progress-label,
+.app-shell[data-theme='dark'] .progress-numbers span {
+  color: var(--dark-muted);
+}
+
+.app-shell[data-theme='dark'] .progress-numbers strong {
+  color: #b4d2ba;
+}
+
+.app-shell[data-theme='dark'] .progress-fill {
+  background: #82a98b;
+}
+
+.app-shell[data-theme='dark'] .settings-segment input:checked + span {
+  color: #183d2b;
+  background: #cfe3d2;
+}
+
+.app-shell[data-theme='dark'] :is(
+  .summary-value,
+  .dashboard-summary-hint,
+  .dashboard-text-action,
+  .today-meal-link,
+  .planned-meal-today .planned-meal-day,
+  .mp-change-week:hover,
+  .mp-add-ingredient,
+  .mp-slot-conflict button,
+  .recipe-back-link:hover
+) {
+  color: #a7d2af;
+}
+
+.app-shell[data-theme='dark'] .status-purchased {
+  color: #8fd39e;
+}
+
+.app-shell[data-theme='dark'] .status-needed {
+  color: #f0c46e;
+}
+
+.app-shell[data-theme='dark'] .status-needs-more {
+  color: #f0988c;
+}
+
+.app-shell[data-theme='dark'] .settings-segment:hover span,
+.app-shell[data-theme='dark'] .mp-week-range {
+  color: #a7d2af;
 }

@@ -11,10 +11,12 @@ export const FONT_OPTIONS = [
   'merriweather',
   'poppins',
 ];
+export const THEME_OPTIONS = ['light', 'dark'];
 
 export const DEFAULT_PREFERENCES = {
   firstDayOfWeek: 'sunday',
   fontFamily: 'default',
+  theme: 'light',
 };
 
 /** Returns saved preferences, falling back to defaults for missing or invalid values. */
@@ -27,7 +29,10 @@ export function loadPreferences() {
     const fontFamily = FONT_OPTIONS.includes(stored?.fontFamily)
       ? stored.fontFamily
       : DEFAULT_PREFERENCES.fontFamily;
-    return { ...DEFAULT_PREFERENCES, firstDayOfWeek, fontFamily };
+    const theme = THEME_OPTIONS.includes(stored?.theme)
+      ? stored.theme
+      : DEFAULT_PREFERENCES.theme;
+    return { ...DEFAULT_PREFERENCES, firstDayOfWeek, fontFamily, theme };
   } catch {
     return { ...DEFAULT_PREFERENCES };
   }

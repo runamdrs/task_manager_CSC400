@@ -135,10 +135,10 @@ function App() {
   const recipesById = useMemo(() => indexRecipes(recipes), [recipes]);
   const [language, setLanguage] = useState(loadLanguage);
   const [languageError, setLanguageError] = useState('');
-  const [fontError, setFontError] = useState('');
+  const [preferenceError, setPreferenceError] = useState('');
   // Grocery purchase status; grocery items themselves are derived, not stored.
   const [groceryPurchases, setGroceryPurchases] = useState(loadGroceryPurchases);
-  // App-wide preferences, such as which day weekly views start on.
+  // App-wide preferences, including the calendar start day and theme.
   const [preferences, setPreferences] = useState(loadPreferences);
   const { todayKey, currentHour } = useClock();
 
@@ -184,6 +184,7 @@ function App() {
       }
       setGroceryPurchases(loadGroceryPurchases());
       setPreferences(loadPreferences());
+      setPreferenceError('');
       setLanguage(loadLanguage());
     }
     window.addEventListener('storage', handleStorage);
@@ -306,22 +307,28 @@ function App() {
     saveGroceryPurchases(updatedPurchases);
   }
 
+  function handlePreferenceChange(updates) {
+    const updatedPreferences = { ...preferences, ...updates };
+    try {
+      savePreferences(updatedPreferences);
+      setPreferences(updatedPreferences);
+      setPreferenceError('');
+    } catch (error) {
+      setPreferenceError(error.message);
+    }
+  }
+
   function handleFirstDayOfWeekChange(firstDayOfWeek) {
     // Only the layout of weekly views changes; meal dates are untouched.
-    const updatedPreferences = { ...preferences, firstDayOfWeek };
-    setPreferences(updatedPreferences);
-    savePreferences(updatedPreferences);
+    handlePreferenceChange({ firstDayOfWeek });
+  }
+
+  function handleThemeChange(theme) {
+    handlePreferenceChange({ theme });
   }
 
   function handleFontFamilyChange(fontFamily) {
-    try {
-      const updatedPreferences = { ...preferences, fontFamily };
-      savePreferences(updatedPreferences);
-      setPreferences(updatedPreferences);
-      setFontError('');
-    } catch (error) {
-      setFontError(error.message);
-    }
+    handlePreferenceChange({ fontFamily });
   }
 
   function handleSave(taskData) {
@@ -403,7 +410,7 @@ function App() {
 
   return (
     <LanguageProvider language={language}>
-      <div className="app-shell">
+      <div className="app-shell" data-theme={preferences.theme}>
         <Sidebar activePage={activePage} onNavigate={handleNavigate} />
         <main className="main-content">
         <div className="page-panel" hidden={activePage !== 'dashboard'}>
@@ -451,7 +458,7 @@ function App() {
         </div>
         <div className="page-panel" hidden={activePage !== 'grocery-list'}>
           <GroceryList
-            items={weeklyGroceries.items}
+            groups={weeklyGroceries.groups}
             purchaseWeekKey={weeklyGroceries.purchaseWeekKey}
             total={weeklyGroceries.total}
             purchasedCount={weeklyGroceries.purchasedCount}
@@ -465,8 +472,10 @@ function App() {
             languageError={languageError}
             onLanguageChange={handleLanguageChange}
             fontFamily={preferences.fontFamily}
-            fontError={fontError}
             onFontFamilyChange={handleFontFamilyChange}
+            theme={preferences.theme}
+            onThemeChange={handleThemeChange}
+            preferenceError={preferenceError}
             firstDayOfWeek={preferences.firstDayOfWeek}
             onFirstDayOfWeekChange={handleFirstDayOfWeekChange}
           />

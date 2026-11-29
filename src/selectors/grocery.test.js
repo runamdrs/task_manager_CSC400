@@ -4,6 +4,7 @@ import {
   buildGroceryItems,
   getTodayPrep,
   getWeeklyGroceries,
+  groupGroceryItemsByCategory,
   indexRecipes,
 } from './grocery.js';
 
@@ -276,5 +277,91 @@ describe('getWeeklyGroceries with a first-day-of-week preference', () => {
 
     const backToMonday = getWeeklyGroceries([lunch], noRecipes, purchases, TODAY, 'monday');
     expect(backToMonday.items[0].status).toBe('purchased');
+  });
+});
+
+describe('groupGroceryItemsByCategory', () => {
+  const items = [
+    { key: 'broccoli', name: 'Broccoli', category: 'Produce', status: 'to-buy' },
+    { key: 'chicken breasts', name: 'Chicken breasts', category: 'Meat & Seafood', status: 'purchased' },
+    { key: 'garlic', name: 'Garlic', category: 'Produce', status: 'purchased' },
+    { key: 'rice', name: 'Rice', category: 'Pantry', status: 'to-buy' },
+  ];
+
+  it('returns groups in aisle order, not the order the items arrived in', () => {
+    expect(groupGroceryItemsByCategory(items).map((group) => group.category)).toEqual([
+      'Produce',
+      'Meat & Seafood',
+      'Pantry',
+    ]);
+  });
+
+  it('omits categories that have no items', () => {
+    const categories = groupGroceryItemsByCategory(items).map((group) => group.category);
+
+    expect(categories).not.toContain('Dairy & Eggs');
+    expect(categories).not.toContain('Other');
+  });
+
+  it('counts purchased items per group', () => {
+    const [produce] = groupGroceryItemsByCategory(items);
+
+    expect(produce.total).toBe(2);
+    expect(produce.purchasedCount).toBe(1);
+  });
+
+  it('keeps every item exactly once and preserves their order within a group', () => {
+    const groups = groupGroceryItemsByCategory(items);
+    const grouped = groups.flatMap((group) => group.items);
+
+    expect(grouped).toHaveLength(items.length);
+    expect(groups[0].items.map((item) => item.name)).toEqual(['Broccoli', 'Garlic']);
+  });
+
+  it('files an unknown or missing category under Other', () => {
+    const groups = groupGroceryItemsByCategory([
+      { key: 'x', name: 'X', category: 'Not A Real Aisle', status: 'to-buy' },
+      { key: 'y', name: 'Y', status: 'to-buy' },
+    ]);
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0].category).toBe('Other');
+    expect(groups[0].total).toBe(2);
+  });
+
+  it('returns no groups for an empty list', () => {
+    expect(groupGroceryItemsByCategory([])).toEqual([]);
+  });
+});
+
+describe('getWeeklyGroceries category grouping', () => {
+  it('categorizes each derived item and exposes ready-made groups', () => {
+    const meals = [
+      meal('a', TODAY, 'Dinner', [
+        { name: 'Chicken breasts', quantity: '2' },
+        { name: 'Broccoli', quantity: '1 cup' },
+        { name: 'Rice', quantity: '1 cup' },
+      ]),
+    ];
+    const weekly = getWeeklyGroceries(meals, noRecipes, {}, TODAY);
+
+    expect(weekly.items.map((item) => item.category)).toEqual([
+      'Produce', // Broccoli
+      'Meat & Seafood', // Chicken breasts
+      'Pantry', // Rice
+    ]);
+    expect(weekly.groups.map((group) => group.category)).toEqual([
+      'Produce',
+      'Meat & Seafood',
+      'Pantry',
+    ]);
+    expect(weekly.groups.every((group) => group.total === 1)).toBe(true);
+  });
+
+  it('groups hold the same items the flat list does', () => {
+    const meals = [meal('a', TODAY, 'Lunch', [{ name: 'Milk', quantity: '1 cup' }])];
+    const weekly = getWeeklyGroceries(meals, noRecipes, {}, TODAY);
+
+    expect(weekly.groups.flatMap((group) => group.items)).toEqual(weekly.items);
   });
 });
