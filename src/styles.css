@@ -4,7 +4,8 @@
 }
 
 :root {
-  --app-font-family: Arial, Helvetica, sans-serif;
+  /* Open Sans is the default; it's loaded from Google Fonts in index.html. */
+  --app-font-family: "Open Sans", Arial, Helvetica, sans-serif;
   font-family: var(--app-font-family);
 }
 
@@ -14,10 +15,6 @@
 
 :root[data-font-family="roboto"] {
   --app-font-family: Roboto, Arial, sans-serif;
-}
-
-:root[data-font-family="open-sans"] {
-  --app-font-family: "Open Sans", Arial, sans-serif;
 }
 
 :root[data-font-family="merriweather"] {
@@ -178,10 +175,6 @@ body {
   width: 100%;
   margin: 0 auto;
   padding: 24px 16px 48px;
-}
-
-.placeholder-page h1 {
-  margin-top: 0;
 }
 
 .meal-planner-page {
@@ -617,7 +610,7 @@ body {
 
 .recipe-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
   margin: 0 0 18px;
 }
@@ -1070,7 +1063,63 @@ h2 {
 }
 
 .mp-meal-slot {
+  position: relative;
   min-width: 0;
+  border-radius: 10px;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+/* Drag-and-drop feedback */
+.mp-meal-card[draggable='true'] {
+  cursor: grab;
+}
+
+.mp-meal-card[draggable='true']:active {
+  cursor: grabbing;
+}
+
+.mp-meal-card.is-dragging {
+  opacity: 0.45;
+}
+
+.mp-meal-slot.is-drop-target {
+  background: #e5efe6;
+  box-shadow: 0 0 0 2px #4d8065;
+}
+
+.mp-meal-slot.is-drop-target .mp-empty-slot {
+  border-color: #4d8065;
+  color: #28563e;
+}
+
+.mp-swap-hint {
+  position: absolute;
+  top: -2px;
+  right: 4px;
+  z-index: 1;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: #fff;
+  background: #4d8065;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.app-shell[data-theme='dark'] .mp-meal-slot.is-drop-target {
+  background: #1f3326;
+  box-shadow: 0 0 0 2px #a7d2af;
+}
+
+.app-shell[data-theme='dark'] .mp-meal-slot.is-drop-target .mp-empty-slot {
+  border-color: #a7d2af;
+  color: #cfe8d4;
+}
+
+.app-shell[data-theme='dark'] .mp-swap-hint {
+  color: #12201a;
+  background: #a7d2af;
 }
 
 .mp-category-label {
@@ -1394,6 +1443,228 @@ h2 {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+/* Servings + calories panel shown when a recipe is chosen for a meal. */
+.mp-servings-panel {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid #d5e2d8;
+  border-radius: 12px;
+  background: #f3f8f3;
+}
+
+.mp-servings-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mp-servings-label {
+  color: #28563e;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.mp-servings-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+  border: 1px solid #cfe0d2;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.mp-servings-stepper button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #174735;
+  background: #e5efe6;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mp-servings-stepper button:hover:not(:disabled) {
+  background: #d3e6d6;
+}
+
+.mp-servings-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mp-servings-stepper button:focus-visible {
+  outline: 2px solid #4d8065;
+  outline-offset: 2px;
+}
+
+.mp-servings-stepper span {
+  min-width: 22px;
+  color: #174735;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mp-servings-heading {
+  margin: 0;
+  color: #174735;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mp-calories-field {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mp-calories-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.mp-calories-controls .mp-number-suffix {
+  flex: 1 1 140px;
+}
+
+.mp-estimate-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1px solid #8fb99a;
+  border-radius: 9px;
+  color: #174735;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.mp-estimate-button::before {
+  content: '✨';
+}
+
+.mp-estimate-button:hover {
+  background: #e9f2ea;
+}
+
+.mp-estimate-button:focus-visible {
+  outline: 2px solid #4d8065;
+  outline-offset: 2px;
+}
+
+.mp-estimate-note {
+  margin: 0;
+  color: #4c765e;
+  font-size: 12px;
+}
+
+.mp-estimate-note-warning {
+  color: #a6662c;
+}
+
+.app-shell[data-theme='dark'] .mp-servings-heading {
+  color: #cfe8d4;
+}
+
+.app-shell[data-theme='dark'] .mp-estimate-button {
+  border-color: #5f8a6b;
+  color: #cfe8d4;
+  background: #18221b;
+}
+
+.app-shell[data-theme='dark'] .mp-estimate-button:hover {
+  background: #253d2d;
+}
+
+.app-shell[data-theme='dark'] .mp-estimate-note {
+  color: #a7d2af;
+}
+
+.app-shell[data-theme='dark'] .mp-estimate-note-warning {
+  color: #e8b98a;
+}
+
+.mp-calories {
+  margin: 0;
+  color: #465149;
+  font-size: 13px;
+}
+
+.mp-calories strong {
+  color: #28563e;
+}
+
+.mp-calories-empty {
+  color: #78847b;
+  font-style: italic;
+}
+
+.recipe-stat-note {
+  display: block;
+  margin-top: 2px;
+  color: #78847b;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.recipe-calorie-total {
+  margin: -4px 0 12px;
+  color: #4c765e;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.app-shell[data-theme='dark'] .mp-servings-panel {
+  border-color: #3f5a47;
+  background: #1f3326;
+}
+
+.app-shell[data-theme='dark'] .mp-servings-label,
+.app-shell[data-theme='dark'] .mp-calories strong,
+.app-shell[data-theme='dark'] .recipe-calorie-total {
+  color: #a7d2af;
+}
+
+.app-shell[data-theme='dark'] .mp-calories {
+  color: var(--dark-text);
+}
+
+.app-shell[data-theme='dark'] .mp-calories-empty,
+.app-shell[data-theme='dark'] .recipe-stat-note {
+  color: var(--dark-muted);
+}
+
+.app-shell[data-theme='dark'] .mp-servings-stepper {
+  border-color: #3f5a47;
+  background: #18221b;
+}
+
+.app-shell[data-theme='dark'] .mp-servings-stepper button {
+  color: #cfe8d4;
+  background: #29362d;
+}
+
+.app-shell[data-theme='dark'] .mp-servings-stepper button:hover:not(:disabled) {
+  background: #34473a;
+}
+
+.app-shell[data-theme='dark'] .mp-servings-stepper span {
+  color: #e7eee8;
 }
 
 .mp-ingredients-fieldset legend {
@@ -2905,7 +3176,7 @@ button {
 .grocery-category-name {
   flex: 1;
   color: #174735;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2917,7 +3188,7 @@ button {
   border-radius: 999px;
   background: #e2ebe5;
   color: #41604e;
-  font-family: Arial, sans-serif;
+  font-family: var(--app-font-family);
   font-size: 12px;
   font-weight: 700;
 }
@@ -2955,7 +3226,7 @@ button {
 
 .grocery-item {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 100px;
+  grid-template-columns: 36px 44px minmax(0, 1fr) 100px;
   align-items: start;
   gap: 14px;
   min-height: 64px;
@@ -3044,6 +3315,33 @@ button {
 .grocery-item.needs-more {
   border-color: #e8c9a7;
   background: #fffaf4;
+}
+
+/* Food emoji shown next to each grocery item */
+.grocery-item-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 12px;
+  background: #f1f6f1;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.grocery-item.purchased .grocery-item-icon {
+  opacity: 0.5;
+  filter: grayscale(0.6);
+}
+
+.today-grocery-icon {
+  flex: 0 0 auto;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.app-shell[data-theme='dark'] .grocery-item-icon {
+  background: #29362d;
 }
 
 /* User-added grocery items */
@@ -3267,12 +3565,18 @@ button {
   }
 
   .grocery-item {
-    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-columns: 32px 36px minmax(0, 1fr);
+  }
+
+  .grocery-item-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
   }
 
   .grocery-status,
   .grocery-actions {
-    grid-column: 2;
+    grid-column: 3;
     justify-content: flex-start;
   }
 }

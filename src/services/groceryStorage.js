@@ -1,16 +1,22 @@
-// Persists grocery purchase status only. Grocery items themselves are derived
-// from planned meals and recipes (see src/selectors/grocery.js), so they are
-// never stored and cannot become orphaned or duplicated.
+// Persists grocery purchase status and the user's own custom items. Items that
+// come from planned meals are derived from meals and recipes (see
+// src/selectors/grocery.js), so they are never stored and cannot become
+// orphaned or duplicated.
 //
 // Provisional: the record format still needs to be confirmed with the Grocery
 // List owner. See SMARTPREP_FUTURE_FEATURES.md.
 
 const PURCHASES_STORAGE_KEY = 'smartprep-grocery-purchases';
 
+// Key format: `<Monday YYYY-MM-DD>|<item key>`, where the item key is the
+// normalized ingredient name or `custom:<id>`. Checkmarks are therefore per
+// week: buying an item this week does not mark it bought next week.
 export function getPurchaseKey(weekStart, itemKey) {
   return `${weekStart}|${itemKey}`;
 }
 
+// Invalid records are dropped one by one on load, so a single bad entry does
+// not wipe every checkmark.
 function isValidRecord(record) {
   return Boolean(
     record &&
@@ -72,6 +78,8 @@ export function saveCustomGroceries(items) {
   localStorage.setItem(CUSTOM_GROCERIES_STORAGE_KEY, JSON.stringify(items));
 }
 
+// The `custom:` prefix keeps a custom item's key from colliding with a
+// meal-derived ingredient of the same name.
 export function getCustomItemKey(id) {
   return `custom:${id}`;
 }

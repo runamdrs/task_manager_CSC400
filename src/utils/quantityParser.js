@@ -1,3 +1,9 @@
+// Parses the number at the start of a free-text ingredient quantity ("1 1/2
+// cups", "½ cup", "2.5 tbsp") and scales it for a different serving count.
+// Used by recipe scaling (RecipeDetail, recipeMeal), grocery quantity
+// consolidation (ingredientQuantities) and the calorie estimator.
+
+// Single-character fractions that recipes pasted from the web often contain.
 const UNICODE_FRACTION_VALUES = new Map([
   ['½', 1 / 2],
   ['⅓', 1 / 3],
@@ -19,13 +25,20 @@ const UNICODE_FRACTION_VALUES = new Map([
   ['⅐', 1 / 7],
 ]);
 const UNICODE_FRACTIONS = [...UNICODE_FRACTION_VALUES.keys()].join('');
+// Group 1 is the leading number, tried in this order: an optional whole number
+// followed by a fraction ("1 1/2", "1½", "3/4", "½"), or a plain integer or
+// decimal ("2", "1.5"). Group 2 is everything after it (the unit suffix), kept
+// verbatim. No minus sign is accepted, so "-1 cup" does not parse.
 const QUANTITY_PATTERN = new RegExp(
   `^((?:\\d+\\s*)?(?:\\d+\\s*\\/\\s*\\d+|[${UNICODE_FRACTIONS}])|\\d+\\s*\\/\\s*\\d+|\\d+(?:\\.\\d+)?)(.*)$`
 );
+// Splits a mixed number ("1 1/2", "1½") into its whole part and fraction part.
 const MIXED_QUANTITY_PATTERN = new RegExp(
   `^(\\d+)\\s*(\\d+\\s*\\/\\s*\\d+|[${UNICODE_FRACTIONS}])$`
 );
 
+// Kitchen-friendly fractions that scaled amounts snap to, so 0.333 shows as
+// "1/3" instead of a long decimal.
 const SCALE_FRACTIONS = [
   { value: 1 / 8, label: '1/8' },
   { value: 1 / 6, label: '1/6' },
@@ -73,6 +86,8 @@ function parseNumericAmount(text) {
 
 /**
  * Parses a leading ingredient quantity while preserving its exact unit suffix.
+ * Returns `{ amount, suffix }` (e.g. "2 cups" -> { amount: 2, suffix: ' cups' }),
+ * or null when the text does not start with a usable number.
  */
 export function parseQuantity(text) {
   if (typeof text !== 'string') return null;
@@ -86,6 +101,8 @@ export function parseQuantity(text) {
   return { amount, suffix: match[2] };
 }
 
+// Shows the amount as a whole number plus a common fraction when it is within
+// 0.02 of one; otherwise falls back to at most two decimals.
 function formatScaledAmount(amount) {
   const whole = Math.floor(amount);
   const fraction = amount - whole;
@@ -98,12 +115,19 @@ function formatScaledAmount(amount) {
   return `${whole} ${nearestFraction.label}`;
 }
 
+/**
+ * Multiplies the leading amount of a quantity text by `factor`, keeping the
+ * unit text as written. The unit word is not re-pluralized ("1 cup" x2 gives
+ * "2 cup"). Text that cannot be scaled safely is returned unchanged.
+ */
 export function scaleQuantityText(text, factor) {
   if (typeof text !== 'string' || !Number.isFinite(factor) || factor <= 0 || factor === 1) {
     return text;
   }
 
   const parsed = parseQuantity(text);
+  // Only scale when a space separates the number from the rest. Joined text
+  // such as "1cup" or a range like "2-3 cups" is left as the user wrote it.
   if (!parsed || (parsed.suffix && !/^\s/.test(parsed.suffix))) return text;
 
   return `${formatScaledAmount(parsed.amount * factor)}${parsed.suffix}`;

@@ -1,5 +1,9 @@
+// Left-hand navigation shown on every page. It holds no state of its own: App
+// passes the current page and an onNavigate callback that updates the URL hash.
 import { useTranslation } from '../i18n/useTranslation.js';
 
+// `id` must match a page name in App's PAGES list (it becomes the URL hash);
+// `label` is a translation key and `icon` a key of ICON_PATHS below.
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
   { id: 'meal-planner', label: 'Meal Planner', icon: 'calendar' },
@@ -8,6 +12,7 @@ const NAV_ITEMS = [
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ];
 
+// Inline SVG contents for each nav icon, drawn inside NavigationIcon's 24x24 viewBox.
 const ICON_PATHS = {
   dashboard: (
     <>
@@ -69,6 +74,8 @@ function Sidebar({ activePage, onNavigate }) {
       <a
         className="brand"
         href="#dashboard"
+        // A real href keeps the link usable (open in new tab, etc.), but normal clicks
+        // go through onNavigate so App handles navigation the same way as the nav buttons.
         onClick={(event) => {
           event.preventDefault();
           onNavigate('dashboard');
@@ -78,6 +85,7 @@ function Sidebar({ activePage, onNavigate }) {
         <span className="brand-mark">
           <img
             className="brand-logo"
+            // Served from the public/ folder, so the path is absolute.
             src="/assets/smartprep-logo.png"
             alt="SmartPrep Logo"
           />
@@ -96,6 +104,7 @@ function Sidebar({ activePage, onNavigate }) {
               <button
                 className={`nav-item${activePage === item.id ? ' active' : ''}`}
                 type="button"
+                // Tells screen readers which page is currently open.
                 aria-current={activePage === item.id ? 'page' : undefined}
                 onClick={() => onNavigate(item.id)}
               >

@@ -1,3 +1,7 @@
+// Leftover from the original "TaskFlow" task-manager starter template. No app
+// code imports it (only taskStorage.test.js does), and SmartPrep has no tasks
+// feature. It can be removed together with its test.
+
 // Keep the storage key in one place so reads and writes always match.
 const STORAGE_KEY = 'taskflow-tasks';
 

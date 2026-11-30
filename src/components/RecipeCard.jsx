@@ -1,3 +1,10 @@
+// One tile in the RecipesPage grid: image, primary tag, quick stats and the
+// View / Add to Plan buttons. All actions are passed up to RecipesPage/App.
+// Note: the useTranslation import sits at the bottom of this file. ES imports are
+// hoisted, so it still works, but it can be easy to miss.
+import { getCaloriesPerServing } from '../utils/recipeMeal.js';
+
+/** Shared SVG wrapper for the small stat icons; callers pass the paths as children. */
 function MetaIcon({ children }) {
   return (
     <svg
@@ -23,6 +30,7 @@ function RecipeCard({
 }) {
   const { t } = useTranslation();
   const totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
+  // Only the first tag fits on the image badge; RecipeDetail shows all of them.
   const primaryTag = recipe.tags[0];
 
   return (
@@ -59,6 +67,15 @@ function RecipeCard({
             </MetaIcon>
             <span>{recipe.ingredients.length} {t('ingredients')}</span>
           </li>
+          {/* Calories are optional (user recipes may leave them blank), so hide the row when unknown. */}
+          {getCaloriesPerServing(recipe) != null && (
+            <li>
+              <MetaIcon>
+                <path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.6.7-2.8 1.5-3.7.2 1.4.9 2.2 1.8 2.6C11 8 11 5.5 12 3Z" />
+              </MetaIcon>
+              <span>{t('{calories} kcal / serving', { calories: getCaloriesPerServing(recipe) })}</span>
+            </li>
+          )}
         </ul>
 
         <p className="recipe-card-steps">
@@ -78,6 +95,7 @@ function RecipeCard({
           <button
             type="button"
             className="recipe-btn-primary"
+            // No servings argument here, so the meal planner uses the recipe's default.
             onClick={() => onAddToPlan(recipe.id)}
           >
             {t('Add to Plan')}

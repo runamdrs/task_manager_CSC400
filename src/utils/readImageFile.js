@@ -1,3 +1,7 @@
+// Reads an uploaded image File into a base64 data URL ("data:image/...").
+// With no backend, images are stored inline in localStorage as these strings;
+// recipeStorage only accepts recipe images in this format. Used by the meal and
+// recipe form modals.
 export function readImageFile(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
