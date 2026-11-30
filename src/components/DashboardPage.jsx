@@ -1,4 +1,8 @@
+// Dashboard (home) page: a read-only overview of the week built from data App
+// already holds (planned meals, derived grocery list, recipes). The only things
+// it changes are grocery checkmarks (via App) and local cooking-step ticks.
 import { useMemo, useState } from 'react';
+import { getFoodIcon } from '../utils/foodIcons.js';
 import { useTranslation } from '../i18n/useTranslation.js';
 import {
   MEAL_CATEGORIES,
@@ -6,6 +10,8 @@ import {
 } from '../selectors/grocery.js';
 import { getWeekdayName } from '../utils/dates.js';
 
+// Inline SVG contents for the dashboard icons, keyed by name, so no icon
+// library is needed. Each entry is drawn inside DashboardIcon's 24x24 viewBox.
 const ICON_PATHS = {
   calendar: (
     <>
@@ -51,10 +57,13 @@ function DashboardIcon({ name, className = '' }) {
   );
 }
 
+/** Clickable summary tile that navigates to another page; `label` and `hint` are translation keys. */
 function SummaryCard({ icon, label, destination, hint, summary, children, onNavigate }) {
   const { t } = useTranslation();
 
   return (
+    // The whole card is one button, so the aria-label repeats the visible text
+    // (plus an optional spoken summary) for screen readers.
     <button
       className="dashboard-summary-card"
       type="button"
@@ -65,6 +74,7 @@ function SummaryCard({ icon, label, destination, hint, summary, children, onNavi
         <DashboardIcon name={icon} className="dashboard-icon" />
       </span>
       <div className="dashboard-summary-content">
+        {/* A real <h2> isn't allowed inside a <button>, so the heading role is applied to a span. */}
         <span className="dashboard-summary-title" role="heading" aria-level="2">
           {t(label)}
         </span>
@@ -77,6 +87,7 @@ function SummaryCard({ icon, label, destination, hint, summary, children, onNavi
   );
 }
 
+/** Lists this week's meals; expects the display-ready shape built in DashboardPage (day, type, isPast, ...). */
 function PlannedMealsCard({ meals, onNavigate }) {
   const { t } = useTranslation();
 
@@ -190,6 +201,8 @@ function GroceryProgressContent({ weekly }) {
   );
 }
 
+// Extra line under a today-prep grocery item. `item.quantity` is what today's
+// meals need; `weeklyItem` is the same ingredient totalled across the week.
 function getGroceryNote(item, t) {
   const weeklyItem = item.weeklyItem;
   if (item.isCustom) return t('Added by you');
@@ -202,6 +215,7 @@ function getGroceryNote(item, t) {
   return '';
 }
 
+/** Today's unpurchased groceries plus the cooking steps of the next upcoming meal. */
 function TodayPrepCard({
   prep,
   nextMeal,
@@ -211,6 +225,8 @@ function TodayPrepCard({
   onViewRecipe,
 }) {
   const { t } = useTranslation();
+  // Step ticks are local and not saved. DashboardPage keys this component by the
+  // next meal's id, so the ticks reset automatically when the next meal changes.
   const [completedSteps, setCompletedSteps] = useState(() =>
     nextMeal?.steps.map(() => false) ?? []
   );
@@ -256,12 +272,17 @@ function TodayPrepCard({
               return (
                 <li key={item.key}>
                   <label className="today-grocery-item">
+                    {/* Always unchecked: getTodayPrep only returns unpurchased items, so ticking
+                        marks it purchased for the week and it drops off this list. */}
                     <input
                       type="checkbox"
                       checked={false}
                       aria-label={t('Mark {name} as purchased', { name: item.name })}
                       onChange={() => onToggleGroceryPurchased(purchaseWeekKey, item.weeklyItem)}
                     />
+                    <span className="today-grocery-icon" aria-hidden="true">
+                      {getFoodIcon(item.name, item.category)}
+                    </span>
                     <span>
                       <span className="today-grocery-name">{item.name}</span>
                       {item.quantity && (
@@ -368,6 +389,8 @@ function DashboardPage({
     () => getTodayPrep(plannedMeals, recipesById, weeklyGroceries, todayKey),
     [plannedMeals, recipesById, weeklyGroceries, todayKey]
   );
+  // Copy before sorting so the array owned by App's grocery selector isn't mutated.
+  // Order is by date, then breakfast/lunch/dinner/snack order.
   const weekMeals = [...weeklyGroceries.weekMeals]
     .sort(
       (a, b) =>
@@ -381,11 +404,13 @@ function DashboardPage({
       name: meal.name,
       image: meal.image || recipesById.get(meal.recipeId)?.imageUrl || '',
       preparationTime: meal.preparationTime ?? null,
-      servings: recipesById.get(meal.recipeId)?.servings ?? null,
+      servings: meal.servings ?? recipesById.get(meal.recipeId)?.servings ?? null,
       // Date keys are YYYY-MM-DD, so string comparison matches date order.
       isPast: meal.date < todayKey,
       isToday: meal.date === todayKey,
     }));
+  // "Next meal" is the earliest meal today or later; past meals today are not
+  // excluded because meals have a category but no time of day.
   const nextPlannedMeal = plannedMeals
     .filter((meal) => meal.date >= todayKey)
     .sort(
@@ -405,6 +430,7 @@ function DashboardPage({
         steps: nextMealRecipe?.steps ?? [],
       }
     : null;
+  // Spoken summary for the grocery card's aria-label (the visible content is GroceryProgressContent).
   const grocerySummary =
     weeklyGroceries.total === 0
       ? t('No groceries needed yet')

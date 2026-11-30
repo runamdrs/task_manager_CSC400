@@ -1,8 +1,17 @@
+// Add/edit meal dialog used by MealPlanner. Keeps its own form state, which is
+// initialised once from props (MealPlanner remounts it via `key` for a new
+// meal/slot). Validates input and hands a meal object to onSave; saving and
+// slot-conflict detection happen in the parent.
 import { useEffect, useState } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
 import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
-import { createMealFromRecipe } from '../utils/recipeMeal.js';
+import {
+  createMealFromRecipe,
+  getCaloriesPerServing,
+  getRecipeIngredients,
+} from '../utils/recipeMeal.js';
 import { readImageFile } from '../utils/readImageFile.js';
+import { estimateCalories } from '../utils/calorieEstimator.js';
 
 function createIngredient() {
   return { name: '', quantity: '' };
@@ -13,6 +22,7 @@ function MealFormModal({
   initialDate,
   initialCategory,
   initialRecipe,
+  initialServings,
   recipes,
   occupiedMeal,
   onClose,
@@ -20,8 +30,16 @@ function MealFormModal({
   onEditOccupied,
 }) {
   const { t } = useTranslation();
+  // When opened from "Add to plan", prefill fields from the recipe. Each field
+  // below prefers the meal being edited, then this, then an empty default.
   const initialRecipeMeal = initialRecipe
-    ? createMealFromRecipe(initialRecipe, initialDate, initialCategory)
+    ? createMealFromRecipe(
+      initialRecipe,
+      initialDate,
+      initialCategory,
+      undefined,
+      initialServings ?? initialRecipe.servings
+    )
     : null;
   const [recipeId, setRecipeId] = useState(meal?.recipeId ?? initialRecipeMeal?.recipeId ?? '');
   const [name, setName] = useState(meal?.name ?? initialRecipeMeal?.name ?? '');
@@ -41,10 +59,55 @@ function MealFormModal({
         ? String(initialRecipeMeal.preparationTime)
         : ''
   );
+  // Image is a data URL (or recipe image URL), since there's no file server.
   const [image, setImage] = useState(meal?.image ?? initialRecipeMeal?.image ?? '');
   const [error, setError] = useState('');
   const availableRecipes = recipes ?? [];
+  const selectedRecipe = availableRecipes.find((item) => item.id === recipeId) ?? null;
+  // Recipe the edited meal was originally made from; fills in servings and
+  // calories for older saved meals that don't store them.
+  const mealRecipe = availableRecipes.find((item) => item.id === meal?.recipeId) ?? null;
+  const [servings, setServings] = useState(
+    () => meal?.servings ?? initialRecipeMeal?.servings ?? mealRecipe?.servings ?? 1
+  );
+  // Kept as a string so the input can be empty; parsed into caloriesNumber below.
+  const [calories, setCalories] = useState(() => {
+    const value =
+      meal?.caloriesPerServing ??
+      initialRecipeMeal?.caloriesPerServing ??
+      getCaloriesPerServing(mealRecipe);
+    return value == null ? '' : String(value);
+  });
+  // Result of the last "Estimate" click; cleared once the user edits by hand.
+  const [estimate, setEstimate] = useState(null);
+  const caloriesNumber = calories.trim() === '' ? null : Number(calories);
+  const hasCalories = Number.isFinite(caloriesNumber) && caloriesNumber >= 0;
 
+  function changeServings(nextServings) {
+    const clamped = Math.min(99, Math.max(1, nextServings));
+    setServings(clamped);
+    if (selectedRecipe) {
+      // Recipe amounts are rescaled from the recipe itself so they never drift;
+      // calories per serving stay the same.
+      setIngredients(getRecipeIngredients(selectedRecipe, clamped));
+    } else if (estimate?.calories > 0) {
+      // Custom ingredients are the whole dish, so an estimate splits differently.
+      setCalories(String(Math.round(estimate.calories / clamped)));
+    }
+  }
+
+  // The estimator totals the whole ingredient list, so divide by servings to
+  // get the per-serving value the field expects.
+  function handleEstimateCalories() {
+    const result = estimateCalories(ingredients);
+    setEstimate(result);
+    if (result.matchedCount > 0 && result.calories > 0) {
+      setCalories(String(Math.round(result.calories / servings)));
+    }
+  }
+
+  // While open: lock page scrolling behind the modal and close on Escape.
+  // The cleanup restores whatever overflow value was there before.
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -59,6 +122,8 @@ function MealFormModal({
   }, [onClose]);
 
   function updateIngredient(index, field, value) {
+    // Ingredients changed, so the previous estimate no longer applies.
+    setEstimate(null);
     setIngredients((current) =>
       current.map((ingredient, ingredientIndex) =>
         ingredientIndex === index
@@ -72,15 +137,25 @@ function MealFormModal({
     const selectedId = event.target.value;
     setRecipeId(selectedId);
     const recipe = availableRecipes.find((item) => item.id === selectedId);
-    if (!recipe) return;
+    setEstimate(null);
+    if (!recipe) {
+      // Back to "Custom meal": drop what the recipe filled in. When editing a
+      // meal that was already custom, restore its own saved details instead.
+      const original = meal && !meal.recipeId ? meal : null;
+      setName(original?.name ?? '');
+      setIngredients(original?.ingredients?.length ? original.ingredients : [createIngredient()]);
+      setPreparationTime(original ? String(original.preparationTime) : '');
+      setImage(original?.image ?? '');
+      setServings(original?.servings ?? 1);
+      setCalories(original?.caloriesPerServing == null ? '' : String(original.caloriesPerServing));
+      return;
+    }
 
     setName(recipe.title);
-    setIngredients(
-      recipe.ingredients.map((ingredient) => ({
-        name: ingredient.name,
-        quantity: ingredient.quantity ?? ingredient.amount ?? '',
-      }))
-    );
+    setServings(recipe.servings);
+    const recipeCalories = getCaloriesPerServing(recipe);
+    setCalories(recipeCalories == null ? '' : String(recipeCalories));
+    setIngredients(getRecipeIngredients(recipe, recipe.servings));
     setPreparationTime(String(recipe.prepMinutes + recipe.cookMinutes));
     setImage(recipe.imageUrl ?? '');
   }
@@ -101,6 +176,7 @@ function MealFormModal({
         setError('');
       })
       .catch(() => setError(t('The selected image could not be read.')));
+    // Reset the input so choosing the same file again still fires onChange.
     input.value = '';
   }
 
@@ -126,6 +202,10 @@ function MealFormModal({
       setError(t('Preparation time must be a nonnegative number of minutes.'));
       return;
     }
+    if (calories.trim() !== '' && !hasCalories) {
+      setError(t('Calories must be a nonnegative number.'));
+      return;
+    }
 
     const result = onSave({
       ...(meal ? { id: meal.id } : {}),
@@ -138,11 +218,16 @@ function MealFormModal({
           name: ingredientName.trim(),
           quantity: quantity.trim(),
         }))
+        // Blank rows are allowed while editing but not saved.
         .filter((ingredient) => ingredient.name),
       preparationTime: time,
       image,
+      servings,
+      caloriesPerServing: hasCalories ? Math.round(caloriesNumber) : null,
     });
 
+    // On success the parent closes the modal. A slot conflict comes back as
+    // the occupiedMeal prop instead of an error message.
     if (!result.ok && result.error) {
       setError(t('Meal could not be saved: {error}', { error: result.error }));
     }
@@ -153,6 +238,7 @@ function MealFormModal({
       className="mp-modal-backdrop"
       role="presentation"
       onMouseDown={(event) => {
+        // Close only on clicks on the backdrop itself, not inside the dialog.
         if (event.target === event.currentTarget) onClose();
       }}
     >
@@ -172,6 +258,7 @@ function MealFormModal({
           </button>
         </header>
 
+        {/* noValidate: handleSubmit does validation so messages are translated. */}
         <form className="mp-meal-form" noValidate onSubmit={handleSubmit}>
           <label className="mp-form-field">
             <span>{t('Choose a recipe')}</span>
@@ -262,6 +349,90 @@ function MealFormModal({
               <span aria-hidden="true">+</span> {t('Add ingredient')}
             </button>
           </fieldset>
+
+          <section className="mp-servings-panel" aria-labelledby="mp-servings-heading">
+            <h3 id="mp-servings-heading" className="mp-servings-heading">
+              {t('Servings & calories')}
+            </h3>
+            <div className="mp-servings-field">
+              <span className="mp-servings-label" id="mp-servings-label">{t('Servings')}</span>
+              <div className="mp-servings-stepper" role="group" aria-labelledby="mp-servings-label">
+                <button
+                  type="button"
+                  aria-label={t('Decrease servings')}
+                  disabled={servings <= 1}
+                  onClick={() => changeServings(servings - 1)}
+                >
+                  −
+                </button>
+                <span aria-live="polite">{servings}</span>
+                <button
+                  type="button"
+                  aria-label={t('Increase servings')}
+                  disabled={servings >= 99}
+                  onClick={() => changeServings(servings + 1)}
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <p className="mp-field-hint">
+              {selectedRecipe
+                ? t('Ingredient amounts and the grocery list update to match.')
+                : t('How many servings the ingredients above make.')}
+            </p>
+
+            <div className="mp-calories-field">
+              <label className="mp-servings-label" htmlFor="mp-calories-input">
+                {t('Calories per serving')}{' '}
+                <span className="mp-field-hint-inline">{t('(optional)')}</span>
+              </label>
+              <div className="mp-calories-controls">
+                <div className="mp-number-suffix">
+                  <input
+                    id="mp-calories-input"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={calories}
+                    onChange={(event) => {
+                      setCalories(event.target.value);
+                      setEstimate(null);
+                    }}
+                  />
+                  <span>kcal</span>
+                </div>
+                <button type="button" className="mp-estimate-button" onClick={handleEstimateCalories}>
+                  {t('Estimate from ingredients')}
+                </button>
+              </div>
+            </div>
+
+            {estimate && (
+              <p
+                className={`mp-estimate-note${estimate.matchedCount === 0 ? ' mp-estimate-note-warning' : ''}`}
+                role="status"
+              >
+                {estimate.matchedCount === 0
+                  ? t("Couldn't recognize these ingredients. Enter calories yourself.")
+                  : t('Estimated from {matched} of {total} ingredients.', {
+                    matched: estimate.matchedCount,
+                    total: estimate.countedCount,
+                  })}
+                {estimate.matchedCount > 0 && estimate.unmatched.length > 0 && (
+                  <> {t('Not included: {names}.', { names: estimate.unmatched.join(', ') })}</>
+                )}
+              </p>
+            )}
+
+            {hasCalories && (
+              <p className="mp-calories">
+                <strong>{Math.round(caloriesNumber)} kcal</strong> {t('per serving')}
+                <span aria-hidden="true"> · </span>
+                <strong>{Math.round(caloriesNumber) * servings} kcal</strong> {t('total')}
+              </p>
+            )}
+          </section>
 
           <div className="mp-form-row">
             <label className="mp-form-field">

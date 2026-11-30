@@ -33,7 +33,12 @@ describe('preferencesStorage', () => {
     expect(loadPreferences().firstDayOfWeek).toBe('monday');
   });
 
-  it.each(['default', 'inter', 'roboto', 'open-sans', 'merriweather', 'poppins'])(
+  it('reads the old separate Open Sans choice as the default (Open Sans)', () => {
+    savePreferences({ firstDayOfWeek: 'monday', fontFamily: 'open-sans' });
+    expect(loadPreferences().fontFamily).toBe('default');
+  });
+
+  it.each(['default', 'inter', 'roboto', 'merriweather', 'poppins'])(
     'round-trips the %s font preference',
     (fontFamily) => {
       savePreferences({ firstDayOfWeek: 'monday', fontFamily });

@@ -1,3 +1,21 @@
+// Built-in recipes bundled with the app. They are read-only and never stored;
+// App.jsx appends the user's own recipes (services/recipeStorage.js), which
+// use the same shape:
+//
+//   id                  unique string; planned meals link to it via recipeId
+//   title, description  display text (not translated)
+//   imageUrl            image URL (user recipes store a data: URL instead)
+//   tags                subset of RECIPE_TAGS in services/recipeStorage.js
+//   mealType            one of MEAL_CATEGORIES ('Breakfast', 'Lunch', ...)
+//   prepMinutes, cookMinutes  whole minutes
+//   servings            how many servings the ingredient amounts make; used
+//                       as the base when scaling to other serving counts
+//   caloriesPerServing  optional kcal estimate
+//   ingredients         [{ name, amount }], amount is free text like "1/2 cup"
+//   steps               ordered list of instruction strings
+//
+// caloriesPerServing values are approximate (kcal), computed with
+// src/utils/calorieEstimator.js from each recipe's ingredients.
 export const RECIPES = [
   {
     id: 'creamy-tomato-pasta',
@@ -10,6 +28,7 @@ export const RECIPES = [
     prepMinutes: 10,
     cookMinutes: 15,
     servings: 2,
+    caloriesPerServing: 820,
     ingredients: [
       { name: 'Pasta', amount: '250 g' },
       { name: 'Tomato sauce', amount: '1 cup' },
@@ -36,6 +55,7 @@ export const RECIPES = [
     prepMinutes: 15,
     cookMinutes: 20,
     servings: 2,
+    caloriesPerServing: 667,
     ingredients: [
       { name: 'Chickpeas', amount: '1 can' },
       { name: 'Quinoa', amount: '1 cup' },
@@ -62,6 +82,7 @@ export const RECIPES = [
     prepMinutes: 12,
     cookMinutes: 18,
     servings: 4,
+    caloriesPerServing: 355,
     ingredients: [
       { name: 'Chicken breasts', amount: '4' },
       { name: 'Lemon', amount: '1' },
@@ -88,6 +109,7 @@ export const RECIPES = [
     prepMinutes: 5,
     cookMinutes: 0,
     servings: 1,
+    caloriesPerServing: 354,
     ingredients: [
       { name: 'Rolled oats', amount: '1/2 cup' },
       { name: 'Milk', amount: '1/2 cup' },
@@ -113,6 +135,7 @@ export const RECIPES = [
     prepMinutes: 10,
     cookMinutes: 12,
     servings: 3,
+    caloriesPerServing: 250,
     ingredients: [
       { name: 'Broccoli', amount: '2 cups' },
       { name: 'Bell peppers', amount: '2' },
@@ -140,6 +163,7 @@ export const RECIPES = [
     prepMinutes: 15,
     cookMinutes: 35,
     servings: 6,
+    caloriesPerServing: 212,
     ingredients: [
       { name: 'Ground turkey', amount: '1 lb' },
       { name: 'Kidney beans', amount: '1 can' },
@@ -167,6 +191,7 @@ export const RECIPES = [
     prepMinutes: 10,
     cookMinutes: 0,
     servings: 2,
+    caloriesPerServing: 202,
     ingredients: [
       { name: 'Plain Greek yogurt', amount: '1 cup' },
       { name: 'Blueberries', amount: '1/2 cup' },
@@ -193,6 +218,7 @@ export const RECIPES = [
     prepMinutes: 10,
     cookMinutes: 25,
     servings: 4,
+    caloriesPerServing: 130,
     ingredients: [
       { name: 'Chickpeas', amount: '1 can (15 oz), drained and rinsed' },
       { name: 'Olive oil', amount: '1 tbsp' },

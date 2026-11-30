@@ -1,3 +1,6 @@
+// Add/edit form for a to-do task, left over from the original task-manager
+// starter template. It is not imported anywhere in SmartPrep (App.jsx never
+// renders it), so it is currently unused and could be removed.
 // Import state for controlled fields and an effect for edit-mode synchronization.
 import { useState, useEffect } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
@@ -45,7 +48,8 @@ function TaskForm({ onSubmit, editingTask, onCancel }) {
       return;
     }
 
-    // Send normalized form data to App for creation or update.
+    // Send normalized form data to the parent for creation or update.
+    // (Originally App; nothing in SmartPrep renders this form now.)
     onSubmit({
       title: trimmedTitle,
       description: description.trim(),

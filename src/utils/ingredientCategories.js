@@ -74,6 +74,9 @@ const CATEGORY_BY_INGREDIENT = new Map(Object.entries({
 
 // Keyword rules for ingredients that are not in the table above, such as those
 // typed into a free-form meal. Evaluated in order, so earlier rules win.
+// Matching is a plain substring test (unlike the whole-word matching in
+// foodMatch.js), so short terms can also hit longer words: "egg" matches
+// "eggplant" and "pepper" matches "black pepper".
 const CATEGORY_KEYWORDS = [
   // Specific compounds first, so they beat the broader rules below.
   ['broth', 'Pantry'],

@@ -442,3 +442,20 @@ describe('pruneFinishedCustomItems', () => {
     expect(result.customItems).toBe(edited);
   });
 });
+
+describe('recipe meal servings', () => {
+  it('scales grocery quantities to the servings chosen for a recipe meal', () => {
+    const recipes = indexRecipes([
+      {
+        id: 'r2',
+        title: 'Rice bowl',
+        servings: 2,
+        ingredients: [{ name: 'Rice', amount: '1 cup' }],
+        steps: [],
+      },
+    ]);
+    const meals = [meal('a', TODAY, 'Lunch', [], { recipeId: 'r2', servings: 6 })];
+    const weekly = getWeeklyGroceries(meals, recipes, {}, TODAY);
+    expect(weekly.items[0].quantity).toBe('3 cups');
+  });
+});

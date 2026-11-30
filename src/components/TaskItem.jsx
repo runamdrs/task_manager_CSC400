@@ -1,5 +1,9 @@
+// One row of the to-do TaskList, left over from the original task-manager
+// starter template. Only TaskList imports it, and TaskList itself is not used
+// anywhere in SmartPrep, so this component is currently unused.
 import { useTranslation } from '../i18n/useTranslation.js';
 
+// Assumes task.priority is always a non-empty string ('low' | 'medium' | 'high').
 function TaskItem({ task, onEdit, onDelete, onToggleComplete }) {
   const { t } = useTranslation();
   // Add a completion class so completed tasks receive distinct styling.
@@ -25,6 +29,7 @@ function TaskItem({ task, onEdit, onDelete, onToggleComplete }) {
         <button type="button" onClick={() => onEdit(task)}>
           {t('Edit')}
         </button>
+        {/* The translated confirm message is passed up so the parent can show it in confirm(). */}
         <button
           type="button"
           onClick={() => onDelete(task.id, t('Are you sure you want to delete this task?'))}

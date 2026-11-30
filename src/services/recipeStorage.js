@@ -1,6 +1,14 @@
+// Loads and saves recipes the user creates. Built-in recipes live in
+// src/data/recipes.js and are never stored; App.jsx combines both lists.
+//
+// Stored as one JSON array under USER_RECIPES_STORAGE_KEY, using the same
+// recipe shape as src/data/recipes.js (see the comment there). Bad data makes
+// load and save THROW; App.jsx shows the error and blocks new saves so the
+// stored recipes are not overwritten.
 import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
 
 export const USER_RECIPES_STORAGE_KEY = 'smartprep-user-recipes';
+// The only tags the recipe form offers and the only ones accepted on load.
 export const RECIPE_TAGS = ['Vegetarian', 'Vegan', 'High Protein', 'Gluten-Free'];
 
 const INVALID_RECIPE_DATA =
@@ -16,6 +24,8 @@ function isValidRecipe(recipe) {
     recipe.title.trim() !== '' &&
     typeof recipe.description === 'string' &&
     typeof recipe.imageUrl === 'string' &&
+    // User recipes must use an uploaded image (a data URL from readImageFile);
+    // only the built-in recipes point at external image URLs.
     recipe.imageUrl.startsWith('data:image/') &&
     Array.isArray(recipe.tags) &&
     recipe.tags.every((tag) => RECIPE_TAGS.includes(tag)) &&
@@ -26,6 +36,9 @@ function isValidRecipe(recipe) {
     recipe.cookMinutes >= 0 &&
     Number.isInteger(recipe.servings) &&
     recipe.servings > 0 &&
+    (recipe.caloriesPerServing === undefined ||
+      recipe.caloriesPerServing === null ||
+      (Number.isFinite(recipe.caloriesPerServing) && recipe.caloriesPerServing >= 0)) &&
     Array.isArray(recipe.ingredients) &&
     recipe.ingredients.length > 0 &&
     recipe.ingredients.every(

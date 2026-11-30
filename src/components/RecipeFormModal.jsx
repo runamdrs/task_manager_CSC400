@@ -1,9 +1,13 @@
+// Modal form for creating a new user recipe. It validates locally, then calls
+// onSave (App's handleSaveRecipe), which stores the recipe in localStorage and
+// returns { ok, error }. The modal only closes once the save succeeds.
 import { useEffect, useState } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
 import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
 import { RECIPE_TAGS } from '../services/recipeStorage.js';
 import { readImageFile } from '../utils/readImageFile.js';
 
+/** Blank ingredient row; `amount` is free text like "2 cups". */
 function createIngredient() {
   return { name: '', amount: '' };
 }
@@ -12,16 +16,23 @@ function RecipeFormModal({ onClose, onSave }) {
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [mealType, setMealType] = useState('');
+  // Number fields are kept as strings (what the inputs give back) and only
+  // converted to numbers when validating on submit.
   const [ingredients, setIngredients] = useState([createIngredient()]);
   const [instructions, setInstructions] = useState('');
   const [prepMinutes, setPrepMinutes] = useState('');
   const [cookMinutes, setCookMinutes] = useState('');
   const [servings, setServings] = useState('');
+  const [calories, setCalories] = useState('');
   const [tags, setTags] = useState([]);
+  // Base64 data URL of the chosen image (there is no server to upload to).
   const [imageUrl, setImageUrl] = useState('');
+  // Validation/save messages. Most edits clear them so stale errors don't linger.
   const [errors, setErrors] = useState([]);
   const totalTime = (Number(prepMinutes) || 0) + (Number(cookMinutes) || 0);
 
+  // While the modal is open: lock page scrolling behind it and close on Escape.
+  // The cleanup restores whatever overflow value the body had before.
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -65,6 +76,8 @@ function RecipeFormModal({ onClose, onSave }) {
       return;
     }
 
+    // Reading is async; the input is cleared right away so picking the same file
+    // again still fires onChange.
     readImageFile(file)
       .then(setImageUrl)
       .catch(() => setErrors([t('The selected image could not be read.')]));
@@ -74,6 +87,8 @@ function RecipeFormModal({ onClose, onSave }) {
   function handleSubmit(event) {
     event.preventDefault();
     const trimmedTitle = title.trim();
+    // Fully blank rows are ignored. A row with only a name or only a quantity
+    // counts as entered but incomplete, which fails the check below.
     const enteredIngredients = ingredients.filter(
       (ingredient) => ingredient.name.trim() || ingredient.amount.trim()
     );
@@ -83,10 +98,12 @@ function RecipeFormModal({ onClose, onSave }) {
         name: ingredient.name.trim(),
         amount: ingredient.amount.trim(),
       }));
+    // One step per non-empty line of the textarea.
     const steps = instructions.split(/\r?\n/).map((step) => step.trim()).filter(Boolean);
     const prepTime = Number(prepMinutes);
     const cookTime = Number(cookMinutes);
     const servingCount = Number(servings);
+    const calorieCount = Number(calories);
     const validationErrors = [];
 
     if (!trimmedTitle) validationErrors.push(t('Recipe name is required.'));
@@ -117,6 +134,9 @@ function RecipeFormModal({ onClose, onSave }) {
     } else if (!Number.isInteger(servingCount) || servingCount < 1) {
       validationErrors.push(t('Servings must be a positive whole number.'));
     }
+    if (calories.trim() !== '' && (!Number.isInteger(calorieCount) || calorieCount < 0)) {
+      validationErrors.push(t('Calories must be a nonnegative whole number.'));
+    }
     if (!imageUrl) validationErrors.push(t('Food image is required.'));
 
     if (validationErrors.length > 0) {
@@ -124,6 +144,7 @@ function RecipeFormModal({ onClose, onSave }) {
       return;
     }
 
+    // Shape must match what recipeStorage validates; App adds the id.
     const result = onSave({
       title: trimmedTitle,
       description: '',
@@ -133,6 +154,8 @@ function RecipeFormModal({ onClose, onSave }) {
       prepMinutes: prepTime,
       cookMinutes: cookTime,
       servings: servingCount,
+      // Optional field: blank is saved as null ("unknown"), not 0.
+      caloriesPerServing: calories.trim() === '' ? null : calorieCount,
       ingredients: recipeIngredients,
       steps,
     });
@@ -153,6 +176,8 @@ function RecipeFormModal({ onClose, onSave }) {
     <div
       className="mp-modal-backdrop"
       role="presentation"
+      // Clicking the backdrop (not the dialog itself) closes the modal. mousedown is
+      // used so a text selection that ends outside the dialog doesn't close it.
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -178,6 +203,7 @@ function RecipeFormModal({ onClose, onSave }) {
           </button>
         </header>
 
+        {/* noValidate turns off browser validation bubbles; handleSubmit shows translated errors instead. */}
         <form className="mp-meal-form" noValidate onSubmit={handleSubmit}>
           <label className="mp-form-field">
             <span>{t('Recipe name')} <span className="mp-required">*</span></span>
@@ -214,6 +240,8 @@ function RecipeFormModal({ onClose, onSave }) {
             <p className="mp-field-hint">{t('Add an ingredient name and a quantity.')}</p>
             <div className="mp-ingredient-list">
               {ingredients.map((ingredient, index) => (
+                // Index keys: rows have no id. Removing a row re-keys the ones after it, which
+                // is fine here because the inputs are fully controlled.
                 <div className="mp-ingredient-row" key={index}>
                   <input
                     type="text"
@@ -311,19 +339,40 @@ function RecipeFormModal({ onClose, onSave }) {
             {t('Total time')}: <strong>{totalTime}</strong> {t('min')}
           </p>
 
-          <label className="mp-form-field">
-            <span>{t('Servings')} <span className="mp-required">*</span></span>
-            <input
-              type="number"
-              min="1"
-              step="1"
-              value={servings}
-              onChange={(event) => {
-                setServings(event.target.value);
-                setErrors([]);
-              }}
-            />
-          </label>
+          <div className="mp-form-row">
+            <label className="mp-form-field">
+              <span>{t('Servings')} <span className="mp-required">*</span></span>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={servings}
+                onChange={(event) => {
+                  setServings(event.target.value);
+                  setErrors([]);
+                }}
+              />
+            </label>
+            <label className="mp-form-field">
+              <span>
+                {t('Calories per serving')}{' '}
+                <span className="mp-field-hint-inline">{t('(optional)')}</span>
+              </span>
+              <div className="mp-number-suffix">
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={calories}
+                  onChange={(event) => {
+                    setCalories(event.target.value);
+                    setErrors([]);
+                  }}
+                />
+                <span>kcal</span>
+              </div>
+            </label>
+          </div>
 
           <fieldset className="mp-ingredients-fieldset">
             <legend>{t('Dietary tags')}</legend>

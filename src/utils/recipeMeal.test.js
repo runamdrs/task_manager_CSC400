@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createMealFromRecipe } from './recipeMeal.js';
+import {
+  createMealFromRecipe,
+  getCaloriesPerServing,
+  getRecipeIngredients,
+} from './recipeMeal.js';
 
 describe('createMealFromRecipe', () => {
   const recipe = {
@@ -33,5 +37,44 @@ describe('createMealFromRecipe', () => {
     expect(
       createMealFromRecipe(recipe, '2026-11-23', 'Lunch', 'meal-1').id
     ).toBe('meal-1');
+  });
+});
+
+describe('servings and calories', () => {
+  const recipe = {
+    id: 'pasta',
+    title: 'Pasta',
+    prepMinutes: 10,
+    cookMinutes: 15,
+    servings: 2,
+    caloriesPerServing: 650,
+    imageUrl: '',
+    ingredients: [
+      { name: 'Pasta', amount: '250 g' },
+      { name: 'Heavy cream', amount: '1/2 cup' },
+      { name: 'Salt', amount: 'to taste' },
+    ],
+  };
+
+  it('scales ingredient amounts to the chosen servings', () => {
+    expect(getRecipeIngredients(recipe, 4)).toEqual([
+      { name: 'Pasta', quantity: '500 g' },
+      { name: 'Heavy cream', quantity: '1 cup' },
+      { name: 'Salt', quantity: 'to taste' },
+    ]);
+    expect(getRecipeIngredients(recipe, 1)[1].quantity).toBe('1/4 cup');
+  });
+
+  it('stores the chosen servings on the meal', () => {
+    const meal = createMealFromRecipe(recipe, '2026-11-23', 'Dinner', undefined, 3);
+    expect(meal.servings).toBe(3);
+    expect(meal.ingredients[0].quantity).toBe('375 g');
+    expect(createMealFromRecipe(recipe, '2026-11-23', 'Dinner').servings).toBe(2);
+  });
+
+  it('reports calories per serving only when the recipe lists them', () => {
+    expect(getCaloriesPerServing(recipe)).toBe(650);
+    expect(getCaloriesPerServing({ ...recipe, caloriesPerServing: undefined })).toBeNull();
+    expect(getCaloriesPerServing(null)).toBeNull();
   });
 });

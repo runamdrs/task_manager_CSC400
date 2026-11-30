@@ -1,5 +1,16 @@
+// UI text translations for Spanish and German.
+//
+// The English text itself is the lookup key: components call t('Grocery List')
+// and English needs no table at all. To add a string, write it in English in
+// the component, then add the same key with its translation under `es` and
+// `de` below. A key missing from a table simply shows the English text.
+//
+// Placeholders such as {name} or {error} are filled in from the `values`
+// argument of translate()/t(); keep them identical in every language.
 export const SUPPORTED_LANGUAGES = ['en', 'es', 'de'];
 
+// BCP 47 locale per language, used for <html lang> and for date formatting in
+// the Meal Planner.
 export const LOCALES = {
   en: 'en-US',
   es: 'es-ES',
@@ -310,6 +321,7 @@ const translations = {
     Language: 'Idioma',
     Font: 'Fuente',
     Default: 'Predeterminada',
+    'Default (Open Sans)': 'Predeterminada (Open Sans)',
     'Pick the typeface used across the app.':
       'Elige la tipografía que se usará en la aplicación.',
     'Choose the language used throughout SmartPrep.':
@@ -371,6 +383,42 @@ const translations = {
       'No se pudo guardar el artículo: {error}',
     'Add meals in the Meal Planner, or add your own items with the Add item button.':
       'Añade comidas en el planificador o agrega tus propios artículos con el botón Añadir artículo.',
+    'per serving':
+      'por porción',
+    'total':
+      'en total',
+    'Calories':
+      'Calorías',
+    'Calories per serving':
+      'Calorías por porción',
+    'Calories must be a nonnegative whole number.':
+      'Las calorías deben ser un número entero no negativo.',
+    'Ingredient amounts and the grocery list update to match.':
+      'Las cantidades de ingredientes y la lista de compras se ajustan automáticamente.',
+    '{servings} servings · {calories} kcal total':
+      '{servings} porciones · {calories} kcal en total',
+    '{calories} kcal / serving':
+      '{calories} kcal / porción',
+    'Servings & calories':
+      'Porciones y calorías',
+    'How many servings the ingredients above make.':
+      'Cuántas porciones rinden los ingredientes de arriba.',
+    'Estimate from ingredients':
+      'Estimar con los ingredientes',
+    'Couldn\'t recognize these ingredients. Enter calories yourself.':
+      'No se reconocieron los ingredientes. Escribe las calorías tú mismo.',
+    'Estimated from {matched} of {total} ingredients.':
+      'Estimado con {matched} de {total} ingredientes.',
+    'Not included: {names}.':
+      'No incluidos: {names}.',
+    'Calories must be a nonnegative number.':
+      'Las calorías deben ser un número no negativo.',
+    'Drag to move this meal':
+      'Arrastra para mover esta comida',
+    'Swap':
+      'Intercambiar',
+    'Meal could not be moved: {error}':
+      'No se pudo mover la comida: {error}',
   },
   de: {
     'Plan. Shop. Prep.': 'Planen. Einkaufen. Vorbereiten.',
@@ -676,6 +724,7 @@ const translations = {
     Language: 'Sprache',
     Font: 'Schriftart',
     Default: 'Standard',
+    'Default (Open Sans)': 'Standard (Open Sans)',
     'Pick the typeface used across the app.':
       'Wähle die Schriftart für die gesamte App.',
     'Choose the language used throughout SmartPrep.':
@@ -737,9 +786,50 @@ const translations = {
       'Artikel konnte nicht gespeichert werden: {error}',
     'Add meals in the Meal Planner, or add your own items with the Add item button.':
       'Füge im Essensplaner Mahlzeiten hinzu oder ergänze eigene Artikel über „Artikel hinzufügen“.',
+    'per serving':
+      'pro Portion',
+    'total':
+      'gesamt',
+    'Calories':
+      'Kalorien',
+    'Calories per serving':
+      'Kalorien pro Portion',
+    'Calories must be a nonnegative whole number.':
+      'Kalorien müssen eine nichtnegative ganze Zahl sein.',
+    'Ingredient amounts and the grocery list update to match.':
+      'Zutatenmengen und Einkaufsliste werden automatisch angepasst.',
+    '{servings} servings · {calories} kcal total':
+      '{servings} Portionen · {calories} kcal gesamt',
+    '{calories} kcal / serving':
+      '{calories} kcal / Portion',
+    'Servings & calories':
+      'Portionen & Kalorien',
+    'How many servings the ingredients above make.':
+      'Wie viele Portionen die Zutaten oben ergeben.',
+    'Estimate from ingredients':
+      'Aus Zutaten schätzen',
+    'Couldn\'t recognize these ingredients. Enter calories yourself.':
+      'Die Zutaten wurden nicht erkannt. Bitte gib die Kalorien selbst ein.',
+    'Estimated from {matched} of {total} ingredients.':
+      'Geschätzt aus {matched} von {total} Zutaten.',
+    'Not included: {names}.':
+      'Nicht berücksichtigt: {names}.',
+    'Calories must be a nonnegative number.':
+      'Kalorien müssen eine nichtnegative Zahl sein.',
+    'Drag to move this meal':
+      'Ziehen, um diese Mahlzeit zu verschieben',
+    'Swap':
+      'Tauschen',
+    'Meal could not be moved: {error}':
+      'Mahlzeit konnte nicht verschoben werden: {error}',
   },
 };
 
+/**
+ * Looks up `key` for `language`, falling back to the key (the English text)
+ * when the language or the entry is missing, then replaces every `{name}`
+ * placeholder with `values.name`.
+ */
 export function translate(language, key, values = {}) {
   let message = translations[language]?.[key] ?? key;
   for (const [name, value] of Object.entries(values)) {
