@@ -115,10 +115,62 @@ function formatScaledAmount(amount) {
   return `${whole} ${nearestFraction.label}`;
 }
 
+// Unit words whose singular/plural form should follow the scaled amount.
+// Abbreviations (tbsp, g, oz, lb) read the same either way and aren't listed.
+const UNIT_PLURALS = new Map([
+  ['cup', 'cups'],
+  ['clove', 'cloves'],
+  ['can', 'cans'],
+  ['slice', 'slices'],
+  ['tablespoon', 'tablespoons'],
+  ['teaspoon', 'teaspoons'],
+  ['pound', 'pounds'],
+  ['ounce', 'ounces'],
+  ['gram', 'grams'],
+  ['kilogram', 'kilograms'],
+  ['liter', 'liters'],
+  ['litre', 'litres'],
+  ['quart', 'quarts'],
+  ['pint', 'pints'],
+  ['piece', 'pieces'],
+  ['pinch', 'pinches'],
+  ['dash', 'dashes'],
+  ['bunch', 'bunches'],
+  ['sprig', 'sprigs'],
+  ['stalk', 'stalks'],
+  ['head', 'heads'],
+  ['stick', 'sticks'],
+  ['jar', 'jars'],
+  ['bag', 'bags'],
+  ['bottle', 'bottles'],
+  ['package', 'packages'],
+  ['handful', 'handfuls'],
+]);
+const UNIT_SINGULARS = new Map([...UNIT_PLURALS].map(([one, many]) => [many, one]));
+
+/**
+ * Switches the unit word at the start of `suffix` (" cup, chopped") to its
+ * singular or plural form to match `amount`. More than 1 is plural, so
+ * "1/2 cup" stays singular and "1 1/2 cups" is plural.
+ */
+export function matchUnitToAmount(suffix, amount) {
+  return suffix.replace(/^(\s+)([A-Za-z]+)/, (match, space, word) => {
+    const lower = word.toLowerCase();
+    const replacement = amount > 1 ? UNIT_PLURALS.get(lower) : UNIT_SINGULARS.get(lower);
+    if (!replacement) return match;
+    // Keep a leading capital ("Cup" -> "Cups").
+    const cased = word[0] === word[0].toUpperCase()
+      ? replacement[0].toUpperCase() + replacement.slice(1)
+      : replacement;
+    return `${space}${cased}`;
+  });
+}
+
 /**
  * Multiplies the leading amount of a quantity text by `factor`, keeping the
- * unit text as written. The unit word is not re-pluralized ("1 cup" x2 gives
- * "2 cup"). Text that cannot be scaled safely is returned unchanged.
+ * rest of the text as written except that a known unit word is made singular
+ * or plural to match ("1 cup" x2 gives "2 cups"). Text that cannot be scaled
+ * safely is returned unchanged.
  */
 export function scaleQuantityText(text, factor) {
   if (typeof text !== 'string' || !Number.isFinite(factor) || factor <= 0 || factor === 1) {
@@ -130,5 +182,6 @@ export function scaleQuantityText(text, factor) {
   // such as "1cup" or a range like "2-3 cups" is left as the user wrote it.
   if (!parsed || (parsed.suffix && !/^\s/.test(parsed.suffix))) return text;
 
-  return `${formatScaledAmount(parsed.amount * factor)}${parsed.suffix}`;
+  const scaled = parsed.amount * factor;
+  return `${formatScaledAmount(scaled)}${matchUnitToAmount(parsed.suffix, scaled)}`;
 }

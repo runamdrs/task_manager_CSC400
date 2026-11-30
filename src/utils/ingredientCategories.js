@@ -74,11 +74,16 @@ const CATEGORY_BY_INGREDIENT = new Map(Object.entries({
 
 // Keyword rules for ingredients that are not in the table above, such as those
 // typed into a free-form meal. Evaluated in order, so earlier rules win.
-// Matching is a plain substring test (unlike the whole-word matching in
-// foodMatch.js), so short terms can also hit longer words: "egg" matches
-// "eggplant" and "pepper" matches "black pepper".
+// A keyword must END a word (optionally plus "s"/"es"): "berries" still hits
+// "strawberries" and "milk" hits "buttermilk", but "egg" no longer hits
+// "eggplant".
 const CATEGORY_KEYWORDS = [
   // Specific compounds first, so they beat the broader rules below.
+  ['black pepper', 'Spices & Seasoning'],
+  ['white pepper', 'Spices & Seasoning'],
+  ['pepper flakes', 'Spices & Seasoning'],
+  ['peppercorn', 'Spices & Seasoning'],
+  ['eggplant', 'Produce'],
   ['broth', 'Pantry'],
   ['stock', 'Pantry'],
   ['sauce', 'Pantry'],
@@ -157,6 +162,12 @@ const CATEGORY_KEYWORDS = [
   ['oregano', 'Spices & Seasoning'],
 ];
 
+// Precompiled: the term, then an optional plural ending, then a word boundary.
+const KEYWORD_PATTERNS = CATEGORY_KEYWORDS.map(([term, category]) => ({
+  pattern: new RegExp(`${term}(?:e?s)?\\b`),
+  category,
+}));
+
 /**
  * The grocery-aisle category for an ingredient name.
  * Returns 'Other' when the name is empty or unrecognized.
@@ -170,6 +181,6 @@ export function getIngredientCategory(name) {
   const exact = CATEGORY_BY_INGREDIENT.get(key);
   if (exact) return exact;
 
-  const keyword = CATEGORY_KEYWORDS.find(([term]) => key.includes(term));
-  return keyword ? keyword[1] : OTHER_CATEGORY;
+  const keyword = KEYWORD_PATTERNS.find(({ pattern }) => pattern.test(key));
+  return keyword ? keyword.category : OTHER_CATEGORY;
 }

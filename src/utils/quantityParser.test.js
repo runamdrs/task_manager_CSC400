@@ -40,6 +40,16 @@ describe('scaleQuantityText', () => {
     expect(scaleQuantityText('1 cup', 0.5)).toBe('1/2 cup');
   });
 
+  it('makes known unit words singular or plural to match the new amount', () => {
+    expect(scaleQuantityText('1 cup', 2)).toBe('2 cups');
+    expect(scaleQuantityText('2 cups', 0.5)).toBe('1 cup');
+    expect(scaleQuantityText('1 clove', 3)).toBe('3 cloves');
+    expect(scaleQuantityText('1 can (15 oz), drained', 2)).toBe('2 cans (15 oz), drained');
+    expect(scaleQuantityText('1 Cup', 2)).toBe('2 Cups');
+    expect(scaleQuantityText('1 tbsp', 2)).toBe('2 tbsp');
+    expect(scaleQuantityText('1 medium', 2)).toBe('2 medium');
+  });
+
   it('leaves unparseable or tightly joined unit text unchanged', () => {
     expect(scaleQuantityText('to taste', 2)).toBe('to taste');
     expect(scaleQuantityText('1cup', 2)).toBe('1cup');

@@ -59,3 +59,9 @@ describe('isRequirementCovered', () => {
     expect(isRequirementCovered({ weight: 500, clove: 2 }, { weight: 500 })).toBe(false);
   });
 });
+
+describe('unknown units in singular and plural form', () => {
+  it('adds up "slice" and "slices" as the same unit', () => {
+    expect(summarizeQuantities(['1 slice', '2 slices']).display).toBe('3 slices');
+  });
+});

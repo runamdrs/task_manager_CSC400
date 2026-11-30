@@ -6,7 +6,7 @@
 // converted to a base unit first. Anything that cannot be parsed is kept
 // verbatim so no information is lost.
 
-import { parseQuantity } from './quantityParser.js';
+import { matchUnitToAmount, parseQuantity } from './quantityParser.js';
 
 // Units sharing a `group` can be added together. `factor` converts one unit to
 // the group's base (mL for volume, g for weight; 1 for the rest). `fractions`
@@ -57,13 +57,16 @@ function parseQuantityWithUnit(text) {
 
   // Trailing period dropped so abbreviations like "tbsp." match their alias.
   const unitText = parsed.suffix.trim().toLocaleLowerCase().replace(/\.$/, '');
+  // Unknown units ("medium", "cups cooked") only combine with themselves. A
+  // leading unit word is compared in its singular form, so "1 slice" and
+  // "2 slices" (e.g. after scaling a recipe) still add up.
+  const singularText = matchUnitToAmount(` ${unitText}`, 1).trim();
   const unit = UNIT_BY_ALIAS.get(unitText) ?? {
-    // Unknown units ("medium", "cups cooked") only combine with themselves.
-    id: `custom:${unitText}`,
-    group: `custom:${unitText}`,
+    id: `custom:${singularText}`,
+    group: `custom:${singularText}`,
     factor: 1,
-    singular: parsed.suffix.trim(),
-    plural: parsed.suffix.trim(),
+    singular: matchUnitToAmount(` ${parsed.suffix.trim()}`, 1).trim(),
+    plural: matchUnitToAmount(` ${parsed.suffix.trim()}`, 2).trim(),
     fractions: true,
   };
 
