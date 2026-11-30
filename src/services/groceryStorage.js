@@ -41,3 +41,37 @@ export function loadGroceryPurchases() {
 export function saveGroceryPurchases(purchases) {
   localStorage.setItem(PURCHASES_STORAGE_KEY, JSON.stringify(purchases));
 }
+
+// Items the user adds to the grocery list themselves. Unlike meal-derived
+// items these are stored, and they stay on every week's list until deleted.
+export const CUSTOM_GROCERIES_STORAGE_KEY = 'smartprep-custom-groceries';
+
+function isValidCustomItem(item) {
+  return Boolean(
+    item &&
+    typeof item === 'object' &&
+    typeof item.id === 'string' &&
+    item.id &&
+    typeof item.name === 'string' &&
+    item.name.trim() &&
+    typeof item.quantity === 'string'
+  );
+}
+
+/** Returns `[{ id, name, quantity, createdAt }]`, skipping malformed entries. */
+export function loadCustomGroceries() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(CUSTOM_GROCERIES_STORAGE_KEY) ?? '[]');
+    return Array.isArray(stored) ? stored.filter(isValidCustomItem) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomGroceries(items) {
+  localStorage.setItem(CUSTOM_GROCERIES_STORAGE_KEY, JSON.stringify(items));
+}
+
+export function getCustomItemKey(id) {
+  return `custom:${id}`;
+}

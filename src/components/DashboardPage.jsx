@@ -192,6 +192,7 @@ function GroceryProgressContent({ weekly }) {
 
 function getGroceryNote(item, t) {
   const weeklyItem = item.weeklyItem;
+  if (item.isCustom) return t('Added by you');
   if (weeklyItem.status === 'needs-more') {
     return t('More needed: {quantity} for the week', { quantity: weeklyItem.quantity });
   }

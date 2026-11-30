@@ -1,7 +1,7 @@
 // Pure selectors that derive grocery data from planned meals and recipes.
 // Shared by the Dashboard now and intended for the Grocery List page.
 
-import { getPurchaseKey } from '../services/groceryStorage.js';
+import { getCustomItemKey, getPurchaseKey } from '../services/groceryStorage.js';
 import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
 import { fromDateKey, getWeekDateKeys } from '../utils/dates.js';
 import {
@@ -80,6 +80,62 @@ export function buildGroceryItems(meals, recipesById) {
 }
 
 /**
+ * Turns user-added items into grocery items. They are never merged with
+ * meal-derived items of the same name, so editing or deleting one cannot
+ * affect what a planned meal needs.
+ */
+export function buildCustomGroceryItems(customItems) {
+  return customItems.map((customItem) => {
+    const name = customItem.name.trim();
+    const { display, totals } = summarizeQuantities([customItem.quantity ?? '']);
+    return {
+      key: getCustomItemKey(customItem.id),
+      customId: customItem.id,
+      isCustom: true,
+      name,
+      quantity: display,
+      totals,
+      category: getIngredientCategory(name),
+      sources: [],
+    };
+  });
+}
+
+/**
+ * Custom items that were fully purchased in a week that has now ended are
+ * done, so they come off the list along with their checkmarks. Items still
+ * unpurchased (or only partly covered after an edit) carry over.
+ *
+ * Purchase keys look like `<Monday YYYY-MM-DD>|custom:<id>`, so an earlier
+ * week compares as a smaller string than `currentWeekKey`.
+ *
+ * Returns the inputs unchanged (same references) when nothing is finished.
+ */
+export function pruneFinishedCustomItems(customItems, purchases, currentWeekKey) {
+  const finishedIds = new Set();
+  const finishedKeys = new Set();
+
+  buildCustomGroceryItems(customItems).forEach((item) => {
+    const suffix = `|${item.key}`;
+    const pastKeys = Object.keys(purchases).filter(
+      (key) => key.endsWith(suffix) && key.slice(0, -suffix.length) < currentWeekKey
+    );
+    if (pastKeys.some((key) => isRequirementCovered(item.totals, purchases[key].totals))) {
+      finishedIds.add(item.customId);
+      pastKeys.forEach((key) => finishedKeys.add(key));
+    }
+  });
+
+  if (finishedIds.size === 0) return { customItems, purchases };
+  return {
+    customItems: customItems.filter((item) => !finishedIds.has(item.id)),
+    purchases: Object.fromEntries(
+      Object.entries(purchases).filter(([key]) => !finishedKeys.has(key))
+    ),
+  };
+}
+
+/**
  * Groups grocery items into aisle categories for display, in
  * `GROCERY_CATEGORIES` order. Categories with no items are omitted, so the
  * page never renders an empty section, and each group carries its own
@@ -126,17 +182,30 @@ export function getPurchaseWeekKey(weekDates) {
 }
 
 /** Grocery items and progress for the week containing `dateKey`. */
-export function getWeeklyGroceries(meals, recipesById, purchases, dateKey, firstDay) {
+export function getWeeklyGroceries(
+  meals,
+  recipesById,
+  purchases,
+  dateKey,
+  firstDay,
+  customItems = []
+) {
   const weekDates = getWeekDateKeys(dateKey, firstDay);
   const weekStart = weekDates[0];
   const purchaseWeekKey = getPurchaseWeekKey(weekDates);
   const weekDateSet = new Set(weekDates);
   const weekMeals = meals.filter((meal) => weekDateSet.has(meal.date));
 
-  const items = buildGroceryItems(weekMeals, recipesById).map((item) => {
-    const status = getPurchaseStatus(item, purchases[getPurchaseKey(purchaseWeekKey, item.key)]);
-    return { ...item, status };
-  });
+  // Custom items appear every week; their checkmarks are per week like the rest.
+  const items = [
+    ...buildGroceryItems(weekMeals, recipesById),
+    ...buildCustomGroceryItems(customItems),
+  ]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((item) => {
+      const status = getPurchaseStatus(item, purchases[getPurchaseKey(purchaseWeekKey, item.key)]);
+      return { ...item, status };
+    });
   const purchasedCount = items.filter((item) => item.status === 'purchased').length;
 
   return {
@@ -171,11 +240,15 @@ export function getTodayPrep(meals, recipesById, weekly, dateKey) {
   const groceries = todayItems
     .map((item) => ({ ...item, weeklyItem: weeklyByKey.get(item.key) }))
     .filter((item) => item.weeklyItem && item.weeklyItem.status !== 'purchased');
+  // User-added items aren't tied to a day, so every unpurchased one shows today.
+  const customGroceries = weekly.items
+    .filter((item) => item.isCustom && item.status !== 'purchased')
+    .map((item) => ({ ...item, weeklyItem: item }));
 
   return {
     mealCount: todayMeals.length,
     mealsByCategory,
     ingredientCount: todayItems.length,
-    groceries,
+    groceries: [...groceries, ...customGroceries],
   };
 }

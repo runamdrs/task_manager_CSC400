@@ -1,4 +1,24 @@
+import { useCallback, useState } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
+import CustomGroceryModal from './CustomGroceryModal.jsx';
+
+function PencilIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" />
+    </svg>
+  );
+}
 
 function GroceryList({
   groups,
@@ -7,8 +27,31 @@ function GroceryList({
   purchasedCount,
   remaining,
   onTogglePurchased,
+  customItems = [],
+  customItemError,
+  onAddCustomItem,
+  onUpdateCustomItem,
+  onDeleteCustomItem,
 }) {
   const { t } = useTranslation();
+  // null = closed, 'new' = adding, otherwise the stored custom item being edited.
+  const [modalItem, setModalItem] = useState(null);
+  const closeModal = useCallback(() => setModalItem(null), []);
+
+  function handleSaveCustomItem(values) {
+    if (modalItem === 'new') {
+      onAddCustomItem(values);
+    } else {
+      onUpdateCustomItem(modalItem.id, values);
+    }
+    setModalItem(null);
+  }
+
+  function handleDeleteCustomItem(item) {
+    if (window.confirm(t('Remove “{name}” from your grocery list?', { name: item.name }))) {
+      onDeleteCustomItem(item.customId);
+    }
+  }
   const progress = total === 0 ? 0 : Math.round((purchasedCount / total) * 100);
 
   return (
@@ -21,7 +64,20 @@ function GroceryList({
             {t('Add meals in the Meal Planner to add their ingredients to this list.')}
           </p>
         </div>
+        <button
+          type="button"
+          className="mp-button mp-button-primary grocery-add-button"
+          onClick={() => setModalItem('new')}
+        >
+          <span aria-hidden="true">+</span> {t('Add item')}
+        </button>
       </header>
+
+      {customItemError && (
+        <p className="mp-error" role="alert">
+          {t('Grocery item could not be saved: {error}', { error: customItemError })}
+        </p>
+      )}
 
       <section className="shopping-progress" aria-label={t('Shopping progress')}>
         <div className="progress-top">
@@ -68,7 +124,7 @@ function GroceryList({
           <div className="empty-grocery">
             <div className="empty-icon" aria-hidden="true">🛒</div>
             <h3>{t('No groceries needed yet')}</h3>
-            <p>{t('Add meals in the Meal Planner to add their ingredients to this list.')}</p>
+            <p>{t('Add meals in the Meal Planner, or add your own items with the Add item button.')}</p>
           </div>
         ) : (
           groups.map((group) => (
@@ -95,7 +151,7 @@ function GroceryList({
 
                   return (
                     <li
-                      className={`grocery-item${isPurchased ? ' purchased' : ''}${isNeedsMore ? ' needs-more' : ''}`}
+                      className={`grocery-item${isPurchased ? ' purchased' : ''}${isNeedsMore ? ' needs-more' : ''}${item.isCustom ? ' custom' : ''}`}
                       key={item.key}
                     >
                       <input
@@ -112,17 +168,47 @@ function GroceryList({
                       <div className="grocery-item-info">
                         <strong>{item.name}</strong>
                         {item.quantity && <span>{item.quantity}</span>}
-                        <span className="grocery-source-label">{t('Needed for')}:</span>
-                        <ul
-                          className="grocery-source-list"
-                          aria-label={t('Planned meals requiring {name}', { name: item.name })}
-                        >
-                          {item.sources.map((source) => (
-                            <li key={`${source.mealId}-${source.category}`}>
-                              {source.mealName} — {t(source.category)} ({source.date})
-                            </li>
-                          ))}
-                        </ul>
+                        {item.isCustom ? (
+                          <span className="grocery-custom-tag">{t('Added by you')}</span>
+                        ) : (
+                          <>
+                            <span className="grocery-source-label">{t('Needed for')}:</span>
+                            <ul
+                              className="grocery-source-list"
+                              aria-label={t('Planned meals requiring {name}', { name: item.name })}
+                            >
+                              {item.sources.map((source) => (
+                                <li key={`${source.mealId}-${source.category}`}>
+                                  {source.mealName} — {t(source.category)} ({source.date})
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+                        {item.isCustom && (
+                          <div className="grocery-custom-actions">
+                            <button
+                              type="button"
+                              className="grocery-icon-button"
+                              aria-label={t('Edit {name}', { name: item.name })}
+                              onClick={() =>
+                                setModalItem(
+                                  customItems.find((custom) => custom.id === item.customId) ?? null
+                                )
+                              }
+                            >
+                              <PencilIcon /> {t('Edit')}
+                            </button>
+                            <button
+                              type="button"
+                              className="grocery-icon-button grocery-icon-button-danger"
+                              aria-label={t('Delete {name}', { name: item.name })}
+                              onClick={() => handleDeleteCustomItem(item)}
+                            >
+                              <TrashIcon /> {t('Delete')}
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                       <span
@@ -148,6 +234,14 @@ function GroceryList({
           ))
         )}
       </section>
+
+      {modalItem && (
+        <CustomGroceryModal
+          item={modalItem === 'new' ? null : modalItem}
+          onSave={handleSaveCustomItem}
+          onClose={closeModal}
+        />
+      )}
     </div>
   );
 }
