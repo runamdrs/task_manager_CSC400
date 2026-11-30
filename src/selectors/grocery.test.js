@@ -6,6 +6,7 @@ import {
   getWeeklyGroceries,
   groupGroceryItemsByCategory,
   indexRecipes,
+  pruneFinishedCustomItems,
 } from './grocery.js';
 
 // Test-only fixtures, shaped like real planned meals and recipes.
@@ -363,5 +364,81 @@ describe('getWeeklyGroceries category grouping', () => {
     const weekly = getWeeklyGroceries(meals, noRecipes, {}, TODAY);
 
     expect(weekly.groups.flatMap((group) => group.items)).toEqual(weekly.items);
+  });
+});
+
+describe('custom grocery items', () => {
+  const lunch = meal('a', TODAY, 'Lunch', [{ name: 'Rice', quantity: '1 cup' }]);
+  const custom = [
+    { id: 'c1', name: 'Paper towels', quantity: '2', createdAt: '2026-11-01T00:00:00.000Z' },
+    { id: 'c2', name: 'Rice', quantity: '1 bag', createdAt: '2026-11-01T00:00:00.000Z' },
+  ];
+
+  it('adds custom items to every week without merging them into meal items', () => {
+    const weekly = getWeeklyGroceries([lunch], noRecipes, {}, TODAY, 'monday', custom);
+
+    expect(weekly.total).toBe(3);
+    const rice = weekly.items.filter((item) => item.name === 'Rice');
+    expect(rice).toHaveLength(2);
+    expect(rice.find((item) => item.isCustom).sources).toEqual([]);
+
+    const nextWeek = getWeeklyGroceries([], noRecipes, {}, '2026-11-12', 'monday', custom);
+    expect(nextWeek.items.map((item) => item.name)).toEqual(['Paper towels', 'Rice']);
+  });
+
+  it('tracks custom item purchases per week', () => {
+    const before = getWeeklyGroceries([], noRecipes, {}, TODAY, 'monday', custom);
+    const towels = before.items.find((item) => item.customId === 'c1');
+    const weekly = getWeeklyGroceries([], noRecipes, purchase(towels), TODAY, 'monday', custom);
+
+    expect(weekly.items.find((item) => item.customId === 'c1').status).toBe('purchased');
+    expect(weekly.purchasedCount).toBe(1);
+
+    const nextWeek = getWeeklyGroceries([], noRecipes, purchase(towels), '2026-11-12', 'monday', custom);
+    expect(nextWeek.purchasedCount).toBe(0);
+  });
+
+  it("lists unpurchased custom items in today's prep", () => {
+    const weekly = getWeeklyGroceries([lunch], noRecipes, {}, TODAY, 'monday', custom);
+    const prep = getTodayPrep([lunch], noRecipes, weekly, TODAY);
+
+    expect(prep.groceries.filter((item) => item.isCustom).map((item) => item.name)).toEqual([
+      'Paper towels',
+      'Rice',
+    ]);
+  });
+});
+
+describe('pruneFinishedCustomItems', () => {
+  const NEXT_WEEK = '2026-11-09';
+  const items = [
+    { id: 'c1', name: 'Paper towels', quantity: '2', createdAt: '2026-11-01T00:00:00.000Z' },
+    { id: 'c2', name: 'Soap', quantity: '', createdAt: '2026-11-01T00:00:00.000Z' },
+  ];
+
+  function purchasedThisWeek(customItems) {
+    const weekly = getWeeklyGroceries([], noRecipes, {}, TODAY, 'monday', customItems);
+    return weekly.items.find((item) => item.customId === 'c1');
+  }
+
+  it('keeps everything during the week the item was purchased', () => {
+    const purchases = purchase(purchasedThisWeek(items));
+    const result = pruneFinishedCustomItems(items, purchases, WEEK_START);
+    expect(result.customItems).toBe(items);
+    expect(result.purchases).toBe(purchases);
+  });
+
+  it('removes purchased items and their checkmarks once the week has ended', () => {
+    const purchases = purchase(purchasedThisWeek(items));
+    const result = pruneFinishedCustomItems(items, purchases, NEXT_WEEK);
+    expect(result.customItems.map((item) => item.id)).toEqual(['c2']);
+    expect(result.purchases).toEqual({});
+  });
+
+  it('carries over an item whose quantity was raised after it was purchased', () => {
+    const purchases = purchase(purchasedThisWeek(items));
+    const edited = items.map((item) => (item.id === 'c1' ? { ...item, quantity: '5' } : item));
+    const result = pruneFinishedCustomItems(edited, purchases, NEXT_WEEK);
+    expect(result.customItems).toBe(edited);
   });
 });

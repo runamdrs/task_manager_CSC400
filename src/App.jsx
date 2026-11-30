@@ -6,10 +6,17 @@ import SettingsPage from './components/SettingsPage.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import { RECIPES } from './data/recipes.js';
 import { LanguageProvider } from './i18n/LanguageContext.jsx';
-import { getWeeklyGroceries, indexRecipes } from './selectors/grocery.js';
 import {
+  getWeeklyGroceries,
+  indexRecipes,
+  pruneFinishedCustomItems,
+} from './selectors/grocery.js';
+import {
+  getCustomItemKey,
   getPurchaseKey,
+  loadCustomGroceries,
   loadGroceryPurchases,
+  saveCustomGroceries,
   saveGroceryPurchases,
 } from './services/groceryStorage.js';
 import {
@@ -93,6 +100,9 @@ function App() {
   const [preferenceError, setPreferenceError] = useState('');
   // Grocery purchase status; grocery items themselves are derived, not stored.
   const [groceryPurchases, setGroceryPurchases] = useState(loadGroceryPurchases);
+  // Items the user added to the grocery list by hand; these are stored.
+  const [customGroceries, setCustomGroceries] = useState(loadCustomGroceries);
+  const [customGroceryError, setCustomGroceryError] = useState('');
   // App-wide preferences, including the calendar start day and theme.
   const [preferences, setPreferences] = useState(loadPreferences);
   const { todayKey, currentHour } = useClock();
@@ -106,8 +116,29 @@ function App() {
     recipesById,
     groceryPurchases,
     todayKey,
-    preferences.firstDayOfWeek
+    preferences.firstDayOfWeek,
+    customGroceries
   );
+  const currentPurchaseWeekKey = weeklyGroceries.purchaseWeekKey;
+
+  // When a new week starts, remove custom items that were bought last week.
+  useEffect(() => {
+    const pruned = pruneFinishedCustomItems(
+      customGroceries,
+      groceryPurchases,
+      currentPurchaseWeekKey
+    );
+    if (pruned.customItems === customGroceries) return;
+    try {
+      saveCustomGroceries(pruned.customItems);
+      saveGroceryPurchases(pruned.purchases);
+      setCustomGroceries(pruned.customItems);
+      setGroceryPurchases(pruned.purchases);
+    } catch (error) {
+      setCustomGroceryError(error.message);
+    }
+  }, [customGroceries, groceryPurchases, currentPurchaseWeekKey]);
+
   const [addToPlanRequest, setAddToPlanRequest] = useState(null);
   const [recipeViewRequest, setRecipeViewRequest] = useState(null);
 
@@ -133,6 +164,7 @@ function App() {
         }
       }
       setGroceryPurchases(loadGroceryPurchases());
+      setCustomGroceries(loadCustomGroceries());
       setPreferences(loadPreferences());
       setPreferenceError('');
       setLanguage(loadLanguage());
@@ -265,6 +297,47 @@ function App() {
     saveGroceryPurchases(updatedPurchases);
   }
 
+  function persistCustomGroceries(nextItems) {
+    try {
+      saveCustomGroceries(nextItems);
+      setCustomGroceries(nextItems);
+      setCustomGroceryError('');
+    } catch (error) {
+      setCustomGroceryError(error.message);
+    }
+  }
+
+  function handleAddCustomGrocery({ name, quantity }) {
+    persistCustomGroceries([
+      ...customGroceries,
+      {
+        id: crypto.randomUUID(),
+        name,
+        quantity,
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+  }
+
+  function handleUpdateCustomGrocery(id, { name, quantity }) {
+    persistCustomGroceries(
+      customGroceries.map((item) => (item.id === id ? { ...item, name, quantity } : item))
+    );
+  }
+
+  function handleDeleteCustomGrocery(id) {
+    persistCustomGroceries(customGroceries.filter((item) => item.id !== id));
+    // Drop the deleted item's checkmarks from every week.
+    const itemSuffix = `|${getCustomItemKey(id)}`;
+    const remainingPurchases = Object.fromEntries(
+      Object.entries(groceryPurchases).filter(([key]) => !key.endsWith(itemSuffix))
+    );
+    if (Object.keys(remainingPurchases).length !== Object.keys(groceryPurchases).length) {
+      setGroceryPurchases(remainingPurchases);
+      saveGroceryPurchases(remainingPurchases);
+    }
+  }
+
   function handlePreferenceChange(updates) {
     const updatedPreferences = { ...preferences, ...updates };
     try {
@@ -339,6 +412,11 @@ function App() {
             purchasedCount={weeklyGroceries.purchasedCount}
             remaining={weeklyGroceries.remaining}
             onTogglePurchased={handleToggleGroceryPurchased}
+            customItems={customGroceries}
+            customItemError={customGroceryError}
+            onAddCustomItem={handleAddCustomGrocery}
+            onUpdateCustomItem={handleUpdateCustomGrocery}
+            onDeleteCustomItem={handleDeleteCustomGrocery}
           />
         </div>
         <div className="page-panel" hidden={activePage !== 'settings'}>
