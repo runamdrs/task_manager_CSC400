@@ -34,9 +34,8 @@ function RecipeDetail({
   const { t } = useTranslation();
   const instructionsHeadingRef = useRef(null);
   const totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
-  // State below is initialised from `recipe` once. This assumes the component is
-  // remounted when a different recipe opens (normally true, since the user goes
-  // back to the grid first); RecipesPage does not pass a `key` to force it.
+  // State below is initialised from `recipe` once; RecipesPage keys this
+  // component by recipe id, so opening a different recipe starts fresh.
   const [checkedIngredients, setCheckedIngredients] = useState(() =>
     recipe.ingredients.map(() => false)
   );
@@ -198,8 +197,7 @@ function RecipeDetail({
 
           <ul className="recipe-ingredient-list">
             {recipe.ingredients.map((ingredient, index) => (
-              // Keyed by name, so this assumes a recipe doesn't list the same ingredient twice.
-              <li key={ingredient.name}>
+              <li key={`${index}-${ingredient.name}`}>
                 <label>
                   <input
                     type="checkbox"
@@ -231,7 +229,7 @@ function RecipeDetail({
 
           <ol className="recipe-step-list">
             {recipe.steps.map((step, index) => (
-              <li key={step} className={completedSteps[index] ? 'complete' : ''}>
+              <li key={`${index}-${step}`} className={completedSteps[index] ? 'complete' : ''}>
                 <button
                   type="button"
                   className="recipe-step-number"

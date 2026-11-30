@@ -36,6 +36,17 @@ describe('getIngredientCategory', () => {
     expect(getIngredientCategory('Garlic powder')).toBe('Spices & Seasoning');
   });
 
+  it('matches keywords at the end of a word, not inside one', () => {
+    expect(getIngredientCategory('Eggplant')).toBe('Produce');
+    expect(getIngredientCategory('Black pepper')).toBe('Spices & Seasoning');
+    expect(getIngredientCategory('Cracked black peppercorns')).toBe('Spices & Seasoning');
+    expect(getIngredientCategory('Red bell peppers')).toBe('Produce');
+    expect(getIngredientCategory('Free-range eggs')).toBe('Dairy & Eggs');
+    expect(getIngredientCategory('Fresh strawberries')).toBe('Produce');
+    expect(getIngredientCategory('Buttermilk')).toBe('Dairy & Eggs');
+    expect(getIngredientCategory('Cherry tomatoes')).toBe('Produce');
+  });
+
   it('returns Other for empty, missing or unrecognized names', () => {
     expect(getIngredientCategory('')).toBe(OTHER_CATEGORY);
     expect(getIngredientCategory('   ')).toBe(OTHER_CATEGORY);
