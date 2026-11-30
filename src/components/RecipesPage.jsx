@@ -6,6 +6,7 @@ import { useTranslation } from '../i18n/useTranslation.js';
 import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
 import RecipeCard from './RecipeCard.jsx';
 import RecipeDetail from './RecipeDetail.jsx';
+import SelectMenu from './SelectMenu.jsx';
 import RecipeFormModal from './RecipeFormModal.jsx';
 
 // Prep-time filter options -> test on recipe.prepMinutes. `null` means no filter.
@@ -176,59 +177,65 @@ function RecipesPage({
 
         <div className="recipe-filter-group">
           <label htmlFor="recipe-meal-type">{t('Meal type')}</label>
-          <select
+          <SelectMenu
             id="recipe-meal-type"
+            className="recipe-filter-select"
             value={mealType}
-            onChange={(event) => setMealType(event.target.value)}
-          >
-            <option value="all">{t('All')}</option>
-            {MEAL_CATEGORIES.map((category) => (
-              <option key={category} value={category}>{t(category)}</option>
-            ))}
-          </select>
+            onChange={setMealType}
+            options={[
+              { value: 'all', label: t('All') },
+              ...MEAL_CATEGORIES.map((category) => ({ value: category, label: t(category) })),
+            ]}
+          />
         </div>
 
         <div className="recipe-filter-group">
           <label htmlFor="recipe-prep-time">{t('Prep time')}</label>
-          <select
+          <SelectMenu
             id="recipe-prep-time"
+            className="recipe-filter-select"
             value={prepTime}
-            onChange={(event) => setPrepTime(event.target.value)}
-          >
-            <option value="all">{t('All')}</option>
-            <option value="under15">{t('Under 15 mins')}</option>
-            <option value="15-30">{t('15-30 mins')}</option>
-            <option value="over30">{t('Over 30 mins')}</option>
-          </select>
+            onChange={setPrepTime}
+            options={[
+              { value: 'all', label: t('All') },
+              { value: 'under15', label: t('Under 15 mins') },
+              { value: '15-30', label: t('15-30 mins') },
+              { value: 'over30', label: t('Over 30 mins') },
+            ]}
+          />
         </div>
 
         <div className="recipe-filter-group">
           <label htmlFor="recipe-dietary">{t('Dietary')}</label>
-          <select
+          <SelectMenu
             id="recipe-dietary"
+            className="recipe-filter-select"
             value={dietary}
-            onChange={(event) => setDietary(event.target.value)}
-          >
-            {/* Values must match the tag strings stored on recipes (see RECIPE_TAGS in recipeStorage). */}
-            <option value="all">{t('All')}</option>
-            <option value="Vegetarian">{t('Vegetarian')}</option>
-            <option value="High Protein">{t('High Protein')}</option>
-            <option value="Vegan">{t('Vegan')}</option>
-            <option value="Gluten-Free">{t('Gluten-Free')}</option>
-          </select>
+            onChange={setDietary}
+            options={[
+              // Values match the tag strings stored on recipes (see RECIPE_TAGS).
+              { value: 'all', label: t('All') },
+              { value: 'Vegetarian', label: t('Vegetarian') },
+              { value: 'High Protein', label: t('High Protein') },
+              { value: 'Vegan', label: t('Vegan') },
+              { value: 'Gluten-Free', label: t('Gluten-Free') },
+            ]}
+          />
         </div>
 
         <div className="recipe-filter-group">
           <label htmlFor="recipe-sort">{t('Sort by')}</label>
-          <select
+          <SelectMenu
             id="recipe-sort"
+            className="recipe-filter-select"
             value={sortBy}
-            onChange={(event) => setSortBy(event.target.value)}
-          >
-            <option value="name">{t('Name')}</option>
-            <option value="prep">{t('Prep time')}</option>
-            <option value="total">{t('Total time')}</option>
-          </select>
+            onChange={setSortBy}
+            options={[
+              { value: 'name', label: t('Name') },
+              { value: 'prep', label: t('Prep time') },
+              { value: 'total', label: t('Total time') },
+            ]}
+          />
         </div>
       </section>
 

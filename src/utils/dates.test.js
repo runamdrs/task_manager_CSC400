@@ -1,5 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import { getWeekDateKeys, getWeekStartKey, getWeekdayName, shiftDateKey, toDateKey } from './dates.js';
+import {
+  formatDateKey,
+  formatDateRange,
+  getWeekDateKeys,
+  getWeekStartKey,
+  getWeekdayName,
+  shiftDateKey,
+  toDateKey,
+} from './dates.js';
+
+describe('localized date formatting', () => {
+  it('formats individual date keys using the selected locale', () => {
+    const date = new Date(2026, 10, 2, 12);
+    expect(formatDateKey('2026-11-02', 'de-DE')).toBe(
+      new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' }).format(date)
+    );
+    expect(formatDateKey('2026-11-02', 'es-ES')).toBe(
+      new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' }).format(date)
+    );
+  });
+
+  it('formats date ranges using the selected locale', () => {
+    const start = new Date(2026, 10, 2, 12);
+    const end = new Date(2026, 10, 8, 12);
+    const formatter = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' });
+    expect(formatDateRange('2026-11-02', '2026-11-08', 'de-DE'))
+      .toBe(`${formatter.format(start)} – ${formatter.format(end)}`);
+  });
+});
 
 describe('toDateKey', () => {
   it('formats a local date as YYYY-MM-DD', () => {
