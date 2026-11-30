@@ -112,6 +112,8 @@ function RecipesPage({
   if (selectedRecipe) {
     return (
       <RecipeDetail
+        // Keyed by recipe so switching recipes resets servings and checkboxes.
+        key={selectedRecipe.id}
         recipe={selectedRecipe}
         onBack={() => setSelectedRecipeId(null)}
         // Lets RecipeDetail scroll to the steps when it was opened from another page.
