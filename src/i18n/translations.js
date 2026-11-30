@@ -310,6 +310,8 @@ const translations = {
     Language: 'Idioma',
     Font: 'Fuente',
     Default: 'Predeterminada',
+    'Pick the typeface used across the app.':
+      'Elige la tipografía que se usará en la aplicación.',
     'Choose the language used throughout SmartPrep.':
       'Elige el idioma que se usará en SmartPrep.',
     'Customize your language, appearance, and calendar preferences.':
@@ -339,6 +341,36 @@ const translations = {
       'Aún no hay comidas planificadas. Añade comidas en el planificador para crear tu lista de compras.',
     'No ingredients listed for planned meals yet.':
       'Las comidas planificadas aún no tienen ingredientes.',
+    'Add item':
+      'Añadir artículo',
+    'Add grocery item':
+      'Añadir artículo',
+    'Edit grocery item':
+      'Editar artículo',
+    'YOUR SHOPPING LIST':
+      'TU LISTA DE COMPRAS',
+    'Item name':
+      'Nombre del artículo',
+    'e.g. Paper towels':
+      'p. ej. Toallas de papel',
+    'e.g. 2 lb':
+      'p. ej. 1 kg',
+    'The aisle is picked automatically from the name. Once you mark it purchased, it is removed when the week ends.':
+      'El pasillo se elige automáticamente según el nombre. Cuando lo marques como comprado, se quitará al terminar la semana.',
+    'Please enter an item name.':
+      'Escribe el nombre del artículo.',
+    'Added by you':
+      'Añadido por ti',
+    'Edit {name}':
+      'Editar {name}',
+    'Delete {name}':
+      'Eliminar {name}',
+    'Remove “{name}” from your grocery list?':
+      '¿Quitar “{name}” de tu lista de compras?',
+    'Grocery item could not be saved: {error}':
+      'No se pudo guardar el artículo: {error}',
+    'Add meals in the Meal Planner, or add your own items with the Add item button.':
+      'Añade comidas en el planificador o agrega tus propios artículos con el botón Añadir artículo.',
   },
   de: {
     'Plan. Shop. Prep.': 'Planen. Einkaufen. Vorbereiten.',
@@ -644,6 +676,8 @@ const translations = {
     Language: 'Sprache',
     Font: 'Schriftart',
     Default: 'Standard',
+    'Pick the typeface used across the app.':
+      'Wähle die Schriftart für die gesamte App.',
     'Choose the language used throughout SmartPrep.':
       'Wähle die Sprache für SmartPrep.',
     'Customize your language, appearance, and calendar preferences.':
@@ -673,6 +707,36 @@ const translations = {
       'Noch keine Mahlzeiten geplant. Füge im Essensplaner Mahlzeiten hinzu, um deine Einkaufsliste zu erstellen.',
     'No ingredients listed for planned meals yet.':
       'Für geplante Mahlzeiten sind noch keine Zutaten eingetragen.',
+    'Add item':
+      'Artikel hinzufügen',
+    'Add grocery item':
+      'Artikel hinzufügen',
+    'Edit grocery item':
+      'Artikel bearbeiten',
+    'YOUR SHOPPING LIST':
+      'DEINE EINKAUFSLISTE',
+    'Item name':
+      'Artikelname',
+    'e.g. Paper towels':
+      'z. B. Küchenrolle',
+    'e.g. 2 lb':
+      'z. B. 1 kg',
+    'The aisle is picked automatically from the name. Once you mark it purchased, it is removed when the week ends.':
+      'Der Gang wird anhand des Namens automatisch gewählt. Sobald du ihn als gekauft markierst, wird er am Ende der Woche entfernt.',
+    'Please enter an item name.':
+      'Bitte gib einen Artikelnamen ein.',
+    'Added by you':
+      'Von dir hinzugefügt',
+    'Edit {name}':
+      '{name} bearbeiten',
+    'Delete {name}':
+      '{name} löschen',
+    'Remove “{name}” from your grocery list?':
+      '„{name}“ von deiner Einkaufsliste entfernen?',
+    'Grocery item could not be saved: {error}':
+      'Artikel konnte nicht gespeichert werden: {error}',
+    'Add meals in the Meal Planner, or add your own items with the Add item button.':
+      'Füge im Essensplaner Mahlzeiten hinzu oder ergänze eigene Artikel über „Artikel hinzufügen“.',
   },
 };
 
