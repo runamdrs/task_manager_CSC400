@@ -1,3 +1,7 @@
+// Weekly meal planner page: a 7-day grid with one slot per meal category.
+// Handles week navigation, add/edit (via MealFormModal), remove confirmation
+// and drag-and-drop moves. It holds only UI state; the meals themselves live
+// in App.jsx and are changed through the onSaveMeal/onRemoveMeal/onMoveMeal props.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import MealFormModal from './MealFormModal.jsx';
 import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
@@ -10,6 +14,7 @@ import {
 import { LOCALES } from '../i18n/translations.js';
 import { useTranslation } from '../i18n/useTranslation.js';
 
+// Toolbar label; repeats the month/year only when the week crosses one.
 function formatWeekRange(start, end, locale) {
   const startMonth = start.toLocaleDateString(locale, { month: 'long' });
   const endMonth = end.toLocaleDateString(locale, { month: 'long' });
@@ -34,6 +39,7 @@ function getWeekDates(dateKey, firstDayOfWeek, locale) {
   }));
 }
 
+// Inline SVG icons for this page. Unknown names fall through to the trash icon.
 function Icon({ name, size = 18 }) {
   const common = {
     width: size,
@@ -74,13 +80,24 @@ function Icon({ name, size = 18 }) {
   return <svg {...common}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3" /></svg>;
 }
 
-function MealCard({ meal, onEdit, onRemove }) {
+function MealCard({ meal, isDragging, onEdit, onRemove, onDragStart, onDragEnd }) {
   const { t } = useTranslation();
 
   return (
-    <article className="mp-meal-card">
+    <article
+      className={`mp-meal-card${isDragging ? ' is-dragging' : ''}`}
+      draggable
+      title={t('Drag to move this meal')}
+      onDragStart={(event) => {
+        event.dataTransfer.effectAllowed = 'move';
+        // Some browsers (Firefox) won't start a drag without data set.
+        event.dataTransfer.setData('text/plain', meal.id);
+        onDragStart(meal);
+      }}
+      onDragEnd={onDragEnd}
+    >
       {meal.image ? (
-        <img className="mp-meal-image" src={meal.image} alt="" />
+        <img className="mp-meal-image" src={meal.image} alt="" draggable={false} />
       ) : (
         <div className="mp-meal-image mp-meal-image-placeholder" aria-hidden="true">
           <Icon name="food" size={27} />
@@ -90,6 +107,18 @@ function MealCard({ meal, onEdit, onRemove }) {
       <p className="mp-meal-time">
         <Icon name="clock" size={14} />
         <span>{meal.preparationTime} {t('min')}</span>
+        {meal.servings != null && (
+          <span>
+            {' · '}
+            {meal.servings} {t(meal.servings === 1 ? 'serving' : 'servings')}
+          </span>
+        )}
+        {meal.caloriesPerServing != null && (
+          <span>
+            {' · '}
+            {t('{calories} kcal / serving', { calories: meal.caloriesPerServing })}
+          </span>
+        )}
       </p>
       <div className="mp-meal-actions">
         <button type="button" className="mp-edit-button" onClick={() => onEdit(meal)}>
@@ -111,6 +140,7 @@ function MealPlanner({
   storageError,
   onSaveMeal,
   onRemoveMeal,
+  onMoveMeal,
   firstDayOfWeek,
   addToPlanRequest,
   onAddToPlanRequestHandled,
@@ -118,12 +148,20 @@ function MealPlanner({
 }) {
   const { t, language } = useTranslation();
   const locale = LOCALES[language] ?? LOCALES.en;
+  // Any date inside the week being shown; the week is derived from it.
   const [viewedDateKey, setViewedDateKey] = useState(() => toDateKey(new Date()));
   const [weekPickerOpen, setWeekPickerOpen] = useState(false);
+  // null = modal closed. Otherwise the props for MealFormModal (meal to edit,
+  // prefilled slot/recipe, and any slot conflict to warn about).
   const [modalState, setModalState] = useState(null);
   const [mealToRemove, setMealToRemove] = useState(null);
   const [actionError, setActionError] = useState('');
+  // Id of the last add-to-plan request acted on, so it isn't opened twice
+  // (e.g. when the effect re-runs or Strict Mode double-invokes it).
   const handledAddToPlanRequest = useRef(null);
+  // Drag-and-drop: the meal being dragged and the slot it's hovering over.
+  const [draggedMeal, setDraggedMeal] = useState(null);
+  const [dropTarget, setDropTarget] = useState(null);
 
   const weekDates = useMemo(
     () => getWeekDates(viewedDateKey, firstDayOfWeek, locale),
@@ -135,6 +173,7 @@ function MealPlanner({
     const dateKeys = new Set(weekDates.map(({ dateKey }) => dateKey));
     return meals.filter((meal) => dateKeys.has(meal.date));
   }, [meals, weekDates]);
+  // "YYYY-MM-DD:Category" -> meal, for quick lookup while rendering the grid.
   const mealBySlot = useMemo(() => {
     const slots = new Map();
     visibleMeals.forEach((meal) => slots.set(`${meal.date}:${meal.category}`, meal));
@@ -161,6 +200,8 @@ function MealPlanner({
     });
   }
 
+  // Checks for a slot clash here first so the modal can show the conflict;
+  // App repeats the check as the final authority before saving.
   const handleSaveMeal = useCallback((mealData) => {
     const occupiedMeal = meals.find(
       (meal) =>
@@ -185,12 +226,15 @@ function MealPlanner({
     }
     if (result.ok) {
       setActionError('');
+      // Jump to the saved meal's week so the user can see it.
       setViewedDateKey(mealData.date);
       setModalState(null);
     }
     return result;
   }, [meals, onSaveMeal]);
 
+  // Opens the add-meal modal prefilled with a recipe when the Recipes page
+  // sends an "Add to plan" request through App.
   useEffect(() => {
     if (
       !addToPlanRequest ||
@@ -211,8 +255,10 @@ function MealPlanner({
     setModalState({
       meal: null,
       initialDate: toDateKey(new Date()),
+      // Left blank so the user picks the meal category in the form.
       initialCategory: '',
       initialRecipe: recipe,
+      initialServings: addToPlanRequest.servings,
       occupiedMeal: null,
     });
     onAddToPlanRequestHandled(addToPlanRequest.requestId);
@@ -229,6 +275,39 @@ function MealPlanner({
       setMealToRemove(null);
     } else {
       setActionError(t('Meal could not be removed: {error}', { error: result.error }));
+    }
+  }
+
+  function endDrag() {
+    setDraggedMeal(null);
+    setDropTarget(null);
+  }
+
+  function handleSlotDragOver(event, slotKey) {
+    if (!draggedMeal) return;
+    // preventDefault is what marks this slot as a valid drop target.
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    if (dropTarget !== slotKey) setDropTarget(slotKey);
+  }
+
+  function handleSlotDragLeave(event, slotKey) {
+    // Ignore leave events fired when moving between children of the slot.
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    if (dropTarget === slotKey) setDropTarget(null);
+  }
+
+  function handleSlotDrop(event, dateKey, category) {
+    event.preventDefault();
+    // Prefer state; fall back to the drag payload if state was already cleared.
+    const mealId = draggedMeal?.id ?? event.dataTransfer.getData('text/plain');
+    endDrag();
+    if (!mealId) return;
+    const result = onMoveMeal(mealId, dateKey, category);
+    if (result.ok) {
+      setActionError('');
+    } else {
+      setActionError(t('Meal could not be moved: {error}', { error: result.error }));
     }
   }
 
@@ -327,12 +406,35 @@ function MealPlanner({
               </header>
               <div className="mp-day-meals">
                 {MEAL_CATEGORIES.map((category) => {
-                  const meal = mealBySlot.get(`${dateKey}:${category}`);
+                  const slotKey = `${dateKey}:${category}`;
+                  const meal = mealBySlot.get(slotKey);
+                  // Don't highlight the slot the dragged meal is already in.
+                  const isDropTarget =
+                    dropTarget === slotKey && draggedMeal && draggedMeal.id !== meal?.id;
                   return (
-                    <section className="mp-meal-slot" key={category} aria-label={t(category)}>
+                    <section
+                      className={`mp-meal-slot${isDropTarget ? ' is-drop-target' : ''}${
+                        isDropTarget && meal ? ' is-swap-target' : ''
+                      }`}
+                      key={category}
+                      aria-label={t(category)}
+                      onDragOver={(event) => handleSlotDragOver(event, slotKey)}
+                      onDragLeave={(event) => handleSlotDragLeave(event, slotKey)}
+                      onDrop={(event) => handleSlotDrop(event, dateKey, category)}
+                    >
                       <h3 className="mp-category-label">{t(category)}</h3>
+                      {isDropTarget && meal && (
+                        <span className="mp-swap-hint" aria-hidden="true">{t('Swap')}</span>
+                      )}
                       {meal ? (
-                        <MealCard meal={meal} onEdit={openEditMeal} onRemove={handleRemoveMeal} />
+                        <MealCard
+                          meal={meal}
+                          isDragging={draggedMeal?.id === meal.id}
+                          onEdit={openEditMeal}
+                          onRemove={handleRemoveMeal}
+                          onDragStart={setDraggedMeal}
+                          onDragEnd={endDrag}
+                        />
                       ) : (
                         <button
                           type="button"
@@ -357,6 +459,8 @@ function MealPlanner({
         </div>
       </div>
 
+      {/* The key remounts the modal for a different meal/slot, so its form
+          state is re-initialised instead of carrying over. */}
       {modalState && (
         <MealFormModal
           key={modalState.meal?.id ?? `${modalState.initialDate}:${modalState.initialCategory}`}
@@ -364,6 +468,7 @@ function MealPlanner({
           initialDate={modalState.initialDate}
           initialCategory={modalState.initialCategory}
           initialRecipe={modalState.initialRecipe}
+          initialServings={modalState.initialServings}
           occupiedMeal={modalState.occupiedMeal}
           recipes={recipes}
           onClose={() => setModalState(null)}

@@ -4,6 +4,8 @@
 
 const FIRST_DAY_INDEX = { sunday: 0, monday: 1 };
 
+// Built from local date parts on purpose: toISOString() is UTC and would turn
+// a late-evening date into the next day for users west of UTC.
 export function toDateKey(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -26,6 +28,7 @@ export function shiftDateKey(dateKey, days) {
 /** First date of the week containing `dateKey`. */
 export function getWeekStartKey(dateKey, firstDay = 'monday') {
   const firstDayIndex = FIRST_DAY_INDEX[firstDay] ?? FIRST_DAY_INDEX.monday;
+  // getDay() is 0 (Sunday) to 6; +7 keeps the result non-negative before % 7.
   const daysSinceStart = (fromDateKey(dateKey).getDay() - firstDayIndex + 7) % 7;
   return shiftDateKey(dateKey, -daysSinceStart);
 }

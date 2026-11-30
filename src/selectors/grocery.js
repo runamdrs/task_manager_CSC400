@@ -1,9 +1,18 @@
 // Pure selectors that derive grocery data from planned meals and recipes.
-// Shared by the Dashboard now and intended for the Grocery List page.
+// App.jsx computes the weekly list once (getWeeklyGroceries) and passes it to
+// both the Grocery List page and the Dashboard, which adds getTodayPrep on top.
+// Nothing here reads or writes localStorage; purchase records and custom items
+// are passed in from App state.
+//
+// Grocery item shape: { key, name, quantity (display text), totals (see
+// summarizeQuantities), category, sources: [{ mealId, mealName, date,
+// category, recipeId }] }, plus `status` once purchases are applied and
+// `isCustom`/`customId` for user-added items.
 
 import { getCustomItemKey, getPurchaseKey } from '../services/groceryStorage.js';
 import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
 import { fromDateKey, getWeekDateKeys } from '../utils/dates.js';
+import { getRecipeIngredients } from '../utils/recipeMeal.js';
 import {
   GROCERY_CATEGORIES,
   getIngredientCategory,
@@ -16,27 +25,30 @@ import {
 
 export { MEAL_CATEGORIES };
 
+/** Map of recipe id -> recipe, for fast lookups by `meal.recipeId`. */
 export function indexRecipes(recipes) {
   return new Map(recipes.map((recipe) => [recipe.id, recipe]));
 }
 
 /**
- * A meal linked to a recipe (optional `recipeId`, not yet part of the Meal
- * Planner contract) reads ingredients live from that recipe. Otherwise the
- * meal's own ingredients are used.
+ * A meal linked to a recipe (optional `recipeId`) reads ingredients live from
+ * that recipe, scaled to the meal's chosen servings, so later edits to the
+ * recipe show up on the list. Otherwise the meal's own ingredients are used,
+ * including when the linked recipe no longer exists.
  */
 export function getMealIngredients(meal, recipesById) {
   const recipe = meal.recipeId ? recipesById.get(meal.recipeId) : null;
   if (recipe) {
-    return recipe.ingredients.map((ingredient) => ({
-      name: ingredient.name,
-      quantity: ingredient.quantity ?? ingredient.amount ?? '',
-    }));
+    return getRecipeIngredients(recipe, meal.servings ?? recipe.servings);
   }
   return Array.isArray(meal.ingredients) ? meal.ingredients : [];
 }
 
-/** Consolidates the ingredients of the given meals into one item per ingredient. */
+/**
+ * Consolidates the ingredients of the given meals into one item per ingredient
+ * (matched by normalized name), sorted by name. `sources` lists each meal that
+ * needs the ingredient once, even if the meal lists it twice.
+ */
 export function buildGroceryItems(meals, recipesById) {
   const grouped = new Map();
 
@@ -167,6 +179,9 @@ export function groupGroceryItemsByCategory(items) {
   );
 }
 
+// 'to-buy': never checked this week. 'purchased': the saved purchase covers
+// what is needed now. 'needs-more': checked, but meals added since then need
+// more than was bought.
 function getPurchaseStatus(item, record) {
   if (!record) return 'to-buy';
   return isRequirementCovered(item.totals, record.totals) ? 'purchased' : 'needs-more';
@@ -181,7 +196,11 @@ export function getPurchaseWeekKey(weekDates) {
   return weekDates.find((dateKey) => fromDateKey(dateKey).getDay() === 1);
 }
 
-/** Grocery items and progress for the week containing `dateKey`. */
+/**
+ * Grocery items and progress for the week containing `dateKey`. `weekStart`
+ * follows the first-day preference (for display); `purchaseWeekKey` is always
+ * the Monday and is what purchase records are keyed by.
+ */
 export function getWeeklyGroceries(
   meals,
   recipesById,

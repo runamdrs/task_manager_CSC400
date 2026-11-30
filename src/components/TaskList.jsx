@@ -1,3 +1,6 @@
+// Filterable list of to-do tasks (All / Active / Completed), left over from the
+// original task-manager starter template. Nothing in SmartPrep imports it, so
+// it and TaskItem are currently unused and could be removed.
 // Import the reusable row component for individual tasks.
 import TaskItem from './TaskItem.jsx';
 import { useTranslation } from '../i18n/useTranslation.js';
@@ -17,6 +20,7 @@ function TaskList({
   onToggleComplete,
 }) {
   const { t } = useTranslation();
+  // Any filter value other than 'active'/'completed' falls through to show all tasks.
   const filteredTasks = tasks.filter((task) => {
     if (taskFilter === 'active') {
       return !task.completed;
@@ -45,6 +49,7 @@ function TaskList({
         ))}
       </div>
 
+      {/* Two different empty states: no tasks at all vs. none matching the filter. */}
       {tasks.length === 0 ? (
         <p className="empty-message">{t('No tasks yet! Add your first task above.')}</p>
       ) : filteredTasks.length === 0 ? (

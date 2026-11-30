@@ -1,3 +1,6 @@
+// Recipes page: searchable/filterable grid of built-in + user-created recipes.
+// It swaps itself for RecipeDetail when a recipe is selected and opens
+// RecipeFormModal to add one. Saving and "add to plan" are handled by App.
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
 import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
@@ -5,6 +8,8 @@ import RecipeCard from './RecipeCard.jsx';
 import RecipeDetail from './RecipeDetail.jsx';
 import RecipeFormModal from './RecipeFormModal.jsx';
 
+// Prep-time filter options -> test on recipe.prepMinutes. `null` means no filter.
+// Keys must match the <option> values in the Prep time select below.
 const PREP_LIMITS = {
   all: null,
   under15: (minutes) => minutes < 15,
@@ -12,6 +17,7 @@ const PREP_LIMITS = {
   over30: (minutes) => minutes > 30,
 };
 
+/** Applies the filter bar (meal type, prep time, dietary tag, text search) and the chosen sort. */
 function filterAndSortRecipes(recipes, filters) {
   const query = filters.search.trim().toLowerCase();
   const prepFilter = PREP_LIMITS[filters.prepTime];
@@ -33,11 +39,13 @@ function filterAndSortRecipes(recipes, filters) {
       return true;
     }
 
+    // Search matches title, description, ingredient names and tags, case-insensitively.
     const ingredientText = recipe.ingredients.map((item) => item.name).join(' ');
     const haystack = `${recipe.title} ${recipe.description} ${ingredientText} ${recipe.tags.join(' ')}`.toLowerCase();
     return haystack.includes(query);
   });
 
+  // 'name' (the default) falls through to an alphabetical sort.
   results = [...results].sort((a, b) => {
     if (filters.sortBy === 'prep') {
       return a.prepMinutes - b.prepMinutes;
@@ -63,6 +71,8 @@ function RecipesPage({
   onSaveRecipe,
 }) {
   const { t } = useTranslation();
+  // Store the id, not the recipe object, so the detail view always shows the
+  // current version from `recipes`. null = show the grid.
   const [selectedRecipeId, setSelectedRecipeId] = useState(null);
   const [isAddRecipeOpen, setIsAddRecipeOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -71,6 +81,9 @@ function RecipesPage({
   const [dietary, setDietary] = useState('all');
   const [sortBy, setSortBy] = useState('name');
 
+  // Other pages (e.g. the dashboard's "View Recipe Steps") open a recipe by
+  // sending a request through App. Each request has a fresh requestId, so asking
+  // for the same recipe twice still triggers this effect.
   useEffect(() => {
     if (recipeViewRequest) {
       setSelectedRecipeId(recipeViewRequest.recipeId);
@@ -94,11 +107,14 @@ function RecipesPage({
     [recipes, search, mealType, prepTime, dietary, sortBy]
   );
 
+  // If the selected id no longer matches any recipe, selectedRecipe is null and
+  // the grid is shown instead.
   if (selectedRecipe) {
     return (
       <RecipeDetail
         recipe={selectedRecipe}
         onBack={() => setSelectedRecipeId(null)}
+        // Lets RecipeDetail scroll to the steps when it was opened from another page.
         focusInstructionsRequestId={recipeViewRequest?.requestId}
         isActive={isActive}
         onAddToPlan={onAddToPlan}
@@ -191,6 +207,7 @@ function RecipesPage({
             value={dietary}
             onChange={(event) => setDietary(event.target.value)}
           >
+            {/* Values must match the tag strings stored on recipes (see RECIPE_TAGS in recipeStorage). */}
             <option value="all">{t('All')}</option>
             <option value="Vegetarian">{t('Vegetarian')}</option>
             <option value="High Protein">{t('High Protein')}</option>
@@ -233,6 +250,7 @@ function RecipesPage({
         </div>
       )}
 
+      {/* Mounted only while open, so the form starts empty each time. */}
       {isAddRecipeOpen && (
         <RecipeFormModal
           onClose={() => setIsAddRecipeOpen(false)}

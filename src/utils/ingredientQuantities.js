@@ -8,6 +8,10 @@
 
 import { parseQuantity } from './quantityParser.js';
 
+// Units sharing a `group` can be added together. `factor` converts one unit to
+// the group's base (mL for volume, g for weight; 1 for the rest). `fractions`
+// marks units usually written as "1/2 cup" rather than "0.5"; metric units
+// show decimals instead.
 const UNITS = {
   tsp: { aliases: ['tsp', 'teaspoon', 'teaspoons'], group: 'volume', factor: 4.92892, singular: 'tsp', plural: 'tsp', fractions: true },
   tbsp: { aliases: ['tbsp', 'tablespoon', 'tablespoons'], group: 'volume', factor: 14.7868, singular: 'tbsp', plural: 'tbsp', fractions: true },
@@ -42,6 +46,7 @@ const COMMON_FRACTIONS = [
   [5 / 8, '5/8'], [2 / 3, '2/3'], [3 / 4, '3/4'], [7 / 8, '7/8'],
 ];
 
+/** Grouping key for an ingredient: "  Olive  Oil" and "olive oil" match. */
 export function normalizeIngredientName(name) {
   return name.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
 }
@@ -50,6 +55,7 @@ function parseQuantityWithUnit(text) {
   const parsed = parseQuantity(text);
   if (!parsed || parsed.amount <= 0) return null;
 
+  // Trailing period dropped so abbreviations like "tbsp." match their alias.
   const unitText = parsed.suffix.trim().toLocaleLowerCase().replace(/\.$/, '');
   const unit = UNIT_BY_ALIAS.get(unitText) ?? {
     // Unknown units ("medium", "cups cooked") only combine with themselves.
@@ -68,6 +74,8 @@ function formatDecimal(amount) {
   return Number(amount.toFixed(amount >= 100 ? 0 : 2)).toString();
 }
 
+// Rounds to the nearest whole number or common fraction when within 0.02, so
+// floating-point sums like 1.4999 still read as "1 1/2".
 function formatFraction(amount) {
   const whole = Math.floor(amount);
   const remainder = amount - whole;
@@ -108,6 +116,7 @@ export function summarizeQuantities(quantityTexts) {
 
     const parsed = parseQuantityWithUnit(text);
     if (!parsed) {
+      // Free text like "to taste" is kept once per distinct wording.
       const key = `raw:${text.toLocaleLowerCase()}`;
       if (!(key in totals)) {
         totals[key] = null;
@@ -158,6 +167,8 @@ export function summarizeQuantities(quantityTexts) {
  * group needed now was purchased, in at least the required amount.
  */
 export function isRequirementCovered(required, purchased) {
+  // A null amount (unparseable or unspecified) only needs the key to exist.
+  // The 1e-6 tolerance absorbs floating-point error from unit conversion.
   return Object.entries(required).every(([group, amount]) => {
     if (!purchased || !(group in purchased)) return false;
     if (amount === null) return true;

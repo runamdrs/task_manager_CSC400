@@ -1,0 +1,200 @@
+// Emoji icons for grocery items. Items are matched by name (see foodMatch.js);
+// anything unrecognized falls back to an icon for its grocery aisle.
+
+import { createFoodMatcher } from './foodMatch.js';
+
+// Keys are lowercase and singular. Multi-word keys ("olive oil") beat their
+// last word ("oil") because the matcher prefers the longest match.
+const FOOD_ICONS = {
+  // Produce
+  apple: '🍎',
+  avocado: '🥑',
+  banana: '🍌',
+  'bell pepper': '🫑',
+  berry: '🫐',
+  blueberry: '🫐',
+  broccoli: '🥦',
+  cabbage: '🥬',
+  carrot: '🥕',
+  cherry: '🍒',
+  'chili pepper': '🌶️',
+  coconut: '🥥',
+  corn: '🌽',
+  cucumber: '🥒',
+  eggplant: '🍆',
+  'fresh herb': '🌿',
+  basil: '🌿',
+  cilantro: '🌿',
+  parsley: '🌿',
+  garlic: '🧄',
+  ginger: '🫚',
+  grape: '🍇',
+  kale: '🥬',
+  kiwi: '🥝',
+  lemon: '🍋',
+  lettuce: '🥬',
+  lime: '🍋',
+  mango: '🥭',
+  melon: '🍈',
+  mushroom: '🍄',
+  olive: '🫒',
+  onion: '🧅',
+  orange: '🍊',
+  pea: '🫛',
+  peach: '🍑',
+  pear: '🍐',
+  pineapple: '🍍',
+  potato: '🥔',
+  'sweet potato': '🍠',
+  raspberry: '🍓',
+  spinach: '🥬',
+  strawberry: '🍓',
+  tomato: '🍅',
+  watermelon: '🍉',
+  zucchini: '🥒',
+
+  // Meat & seafood
+  bacon: '🥓',
+  beef: '🥩',
+  'ground beef': '🥩',
+  steak: '🥩',
+  pork: '🥩',
+  chicken: '🍗',
+  'chicken breast': '🍗',
+  'chicken thigh': '🍗',
+  turkey: '🦃',
+  'ground turkey': '🦃',
+  ham: '🍖',
+  sausage: '🌭',
+  fish: '🐟',
+  salmon: '🐟',
+  tuna: '🐟',
+  shrimp: '🦐',
+  crab: '🦀',
+  lobster: '🦞',
+
+  // Dairy & eggs
+  butter: '🧈',
+  cheese: '🧀',
+  cheddar: '🧀',
+  feta: '🧀',
+  mozzarella: '🧀',
+  parmesan: '🧀',
+  'cream cheese': '🧀',
+  cream: '🥛',
+  'heavy cream': '🥛',
+  'sour cream': '🥛',
+  egg: '🥚',
+  milk: '🥛',
+  yogurt: '🥣',
+  'greek yogurt': '🥣',
+  'ice cream': '🍨',
+
+  // Bakery & grains
+  bagel: '🥯',
+  baguette: '🥖',
+  bread: '🍞',
+  croissant: '🥐',
+  tortilla: '🫓',
+  pita: '🫓',
+  pasta: '🍝',
+  spaghetti: '🍝',
+  noodle: '🍜',
+  rice: '🍚',
+  quinoa: '🌾',
+  oat: '🌾',
+  flour: '🌾',
+  cereal: '🥣',
+  granola: '🥣',
+  pancake: '🥞',
+
+  // Pantry
+  bean: '🫘',
+  'black bean': '🫘',
+  'kidney bean': '🫘',
+  chickpea: '🫘',
+  lentil: '🫘',
+  'diced tomato': '🥫',
+  'tomato sauce': '🥫',
+  broth: '🥣',
+  stock: '🥣',
+  soup: '🥣',
+  oil: '🫒',
+  'olive oil': '🫒',
+  'sesame oil': '🫙',
+  'soy sauce': '🫙',
+  tahini: '🫙',
+  'peanut butter': '🥜',
+  honey: '🍯',
+  'maple syrup': '🍁',
+  sugar: '🍬',
+  chocolate: '🍫',
+  coffee: '☕',
+  tea: '🍵',
+  juice: '🧃',
+  'lemon juice': '🍋',
+  'lime juice': '🍋',
+  water: '💧',
+  wine: '🍷',
+  beer: '🍺',
+  vinegar: '🫙',
+  ketchup: '🥫',
+  mayonnaise: '🫙',
+  salsa: '🫙',
+  pesto: '🫙',
+
+  // Nuts & seeds
+  almond: '🌰',
+  walnut: '🌰',
+  nut: '🌰',
+  peanut: '🥜',
+  'chia seed': '🌱',
+  seed: '🌱',
+
+  // Spices & seasoning
+  salt: '🧂',
+  'black pepper': '🧂',
+  'chili powder': '🌶️',
+  paprika: '🌶️',
+  cumin: '🧂',
+  cinnamon: '🧂',
+  spice: '🧂',
+  seasoning: '🧂',
+
+  // Frozen
+  'frozen pizza': '🍕',
+  pizza: '🍕',
+  ice: '🧊',
+
+  // Household (common custom items)
+  'paper towel': '🧻',
+  'toilet paper': '🧻',
+  tissue: '🧻',
+  soap: '🧼',
+  detergent: '🧴',
+  shampoo: '🧴',
+  sponge: '🧽',
+  'trash bag': '🗑️',
+  battery: '🔋',
+};
+
+// Fallback per grocery aisle (see GROCERY_CATEGORIES).
+const CATEGORY_ICONS = {
+  Produce: '🥬',
+  'Meat & Seafood': '🥩',
+  'Dairy & Eggs': '🥛',
+  Bakery: '🍞',
+  Pantry: '🥫',
+  'Spices & Seasoning': '🧂',
+  Frozen: '🧊',
+  Other: '🛒',
+};
+
+const matchIcon = createFoodMatcher(Object.keys(FOOD_ICONS));
+
+/** Emoji for a grocery item: by name, else by aisle, else a cart. */
+export function getFoodIcon(name, category) {
+  const match = matchIcon(name);
+  if (match) return FOOD_ICONS[match];
+  return CATEGORY_ICONS[category] ?? CATEGORY_ICONS.Other;
+}

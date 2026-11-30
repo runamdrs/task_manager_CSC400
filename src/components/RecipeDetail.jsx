@@ -1,7 +1,12 @@
+// Full view of one recipe, shown by RecipesPage in place of the grid. Ingredient
+// checkboxes, step ticks and the servings adjuster are temporary UI state (not
+// saved); only "Add to Meal Plan" sends anything back to App.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { getCaloriesPerServing } from '../utils/recipeMeal.js';
 import { useTranslation } from '../i18n/useTranslation.js';
 import { scaleQuantityText } from '../utils/quantityParser.js';
 
+/** Shared SVG wrapper for the stat icons; callers pass the paths as children. */
 function StatIcon({ children }) {
   return (
     <svg
@@ -29,17 +34,25 @@ function RecipeDetail({
   const { t } = useTranslation();
   const instructionsHeadingRef = useRef(null);
   const totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
+  // State below is initialised from `recipe` once. This assumes the component is
+  // remounted when a different recipe opens (normally true, since the user goes
+  // back to the grid first); RecipesPage does not pass a `key` to force it.
   const [checkedIngredients, setCheckedIngredients] = useState(() =>
     recipe.ingredients.map(() => false)
   );
   const [completedSteps, setCompletedSteps] = useState(() => recipe.steps.map(() => false));
+  // Servings shown here; ingredient amounts and calorie totals are scaled to it.
   const [servings, setServings] = useState(recipe.servings);
+  const caloriesPerServing = getCaloriesPerServing(recipe);
 
   const completedStepCount = useMemo(
     () => completedSteps.filter(Boolean).length,
     [completedSteps]
   );
 
+  // When opened via "View Recipe Steps", jump to the instructions. Waits for
+  // isActive because App hides inactive pages, and a hidden element can't be
+  // scrolled to. preventScroll stops focus() from fighting the smooth scroll.
   useEffect(() => {
     if (!isActive || !focusInstructionsRequestId) return;
     instructionsHeadingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -59,6 +72,7 @@ function RecipeDetail({
   }
 
   function adjustServings(delta) {
+    // Never go below 1 serving (scaling by 0 would blank out every amount).
     setServings((current) => Math.max(1, current + delta));
   }
 
@@ -126,12 +140,32 @@ function RecipeDetail({
               </dt>
               <dd>{servings}</dd>
             </div>
+            <div>
+              <dt>
+                <StatIcon>
+                  <path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.6.7-2.8 1.5-3.7.2 1.4.9 2.2 1.8 2.6C11 8 11 5.5 12 3Z" />
+                  <path d="M12 21a7 7 0 0 0 7-7" />
+                </StatIcon>
+                {t('Calories')}
+              </dt>
+              <dd>
+                {caloriesPerServing != null ? (
+                  <>
+                    {caloriesPerServing} kcal
+                    <span className="recipe-stat-note">{t('per serving')}</span>
+                  </>
+                ) : (
+                  '—'
+                )}
+              </dd>
+            </div>
           </dl>
 
           <button
             type="button"
             className="recipe-btn-primary recipe-add-to-plan"
-            onClick={() => onAddToPlan(recipe.id)}
+            // Passes the adjusted servings so the planned meal uses them.
+            onClick={() => onAddToPlan(recipe.id, servings)}
           >
             {t('Add to Meal Plan')}
           </button>
@@ -153,9 +187,18 @@ function RecipeDetail({
               </button>
             </div>
           </div>
+          {caloriesPerServing != null && (
+            <p className="recipe-calorie-total">
+              {t('{servings} servings · {calories} kcal total', {
+                servings,
+                calories: caloriesPerServing * servings,
+              })}
+            </p>
+          )}
 
           <ul className="recipe-ingredient-list">
             {recipe.ingredients.map((ingredient, index) => (
+              // Keyed by name, so this assumes a recipe doesn't list the same ingredient twice.
               <li key={ingredient.name}>
                 <label>
                   <input
@@ -165,6 +208,7 @@ function RecipeDetail({
                   />
                   <span className="recipe-ingredient-name">{ingredient.name}</span>
                   <span className="recipe-ingredient-amount">
+                    {/* Amounts are free text ("2 cups"); scaleQuantityText scales the leading number. */}
                     {scaleQuantityText(ingredient.amount, servings / recipe.servings)}
                   </span>
                 </label>
@@ -176,6 +220,7 @@ function RecipeDetail({
         <section className="recipe-detail-section" aria-labelledby="instructions-heading">
           <p className="recipe-section-slogan">{t('Prep and Cook')}</p>
           <div className="recipe-section-heading-row">
+            {/* tabIndex -1 makes the heading focusable from code (see the effect above) without adding it to tab order. */}
             <h2 id="instructions-heading" ref={instructionsHeadingRef} tabIndex={-1}>
               {t('Cooking Instructions')}
             </h2>

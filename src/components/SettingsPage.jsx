@@ -1,6 +1,15 @@
 import { useTranslation } from '../i18n/useTranslation.js';
 import { FONT_OPTIONS } from '../services/preferencesStorage.js';
 
+// Settings page: language, font, light/dark theme and first day of the week.
+// Controlled by App.jsx, which owns the values, saves them (languageStorage.js
+// and preferencesStorage.js) and passes back any save error to show here.
+//
+// Option labels are English and passed through t() when rendered. The values
+// must match FIRST_DAY_OPTIONS/THEME_OPTIONS in preferencesStorage.js and
+// SUPPORTED_LANGUAGES in i18n/translations.js: an unknown language is refused
+// on save, and an unknown preference is reset to its default on the next load.
+
 const LANGUAGE_OPTIONS = [
   { value: 'en', label: 'English' },
   { value: 'es', label: 'Spanish' },
@@ -13,10 +22,9 @@ const FIRST_DAY_OPTIONS = [
 ];
 
 const FONT_LABELS = {
-  default: 'Default',
+  default: 'Default (Open Sans)',
   inter: 'Inter',
   roboto: 'Roboto',
-  'open-sans': 'Open Sans',
   merriweather: 'Merriweather',
   poppins: 'Poppins',
 };
@@ -26,6 +34,7 @@ const THEME_OPTIONS = [
   { value: 'dark', label: 'Dark mode' },
 ];
 
+// Shared outline-style SVG wrapper for the small icons below.
 function Icon({ children, size = 20 }) {
   return (
     <svg
@@ -201,6 +210,8 @@ function SettingsPage({
               </p>
             </div>
           </div>
+          {/* Real radio inputs styled as a segmented toggle, so keyboard and
+              screen-reader behavior come for free. */}
           <div
             className="settings-segmented"
             role="radiogroup"

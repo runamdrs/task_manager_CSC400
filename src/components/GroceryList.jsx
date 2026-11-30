@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
 import CustomGroceryModal from './CustomGroceryModal.jsx';
+import { getFoodIcon } from '../utils/foodIcons.js';
 
 function PencilIcon() {
   return (
@@ -20,6 +21,10 @@ function TrashIcon() {
   );
 }
 
+// Grocery List page. Presentational only: App.jsx builds the week's list with
+// getWeeklyGroceries (selectors/grocery.js) and passes in the grouped items
+// and counts, and owns all saving. Meal-derived items can only be checked off;
+// custom items (added here via CustomGroceryModal) can also be edited/deleted.
 function GroceryList({
   groups,
   purchaseWeekKey,
@@ -147,6 +152,8 @@ function GroceryList({
               <ul className="grocery-items">
                 {group.items.map((item) => {
                   const isPurchased = item.status === 'purchased';
+                  // 'needs-more': checked earlier, but meals added since need more
+                  // than was bought. The box shows unchecked so it can be re-ticked.
                   const isNeedsMore = item.status === 'needs-more';
 
                   return (
@@ -154,6 +161,7 @@ function GroceryList({
                       className={`grocery-item${isPurchased ? ' purchased' : ''}${isNeedsMore ? ' needs-more' : ''}${item.isCustom ? ' custom' : ''}`}
                       key={item.key}
                     >
+                      {/* Purchases are recorded per week, keyed by that week's Monday. */}
                       <input
                         className="purchase-check"
                         type="checkbox"
@@ -164,6 +172,10 @@ function GroceryList({
                         )}
                         onChange={() => onTogglePurchased(purchaseWeekKey, item)}
                       />
+
+                      <span className="grocery-item-icon" aria-hidden="true">
+                        {getFoodIcon(item.name, item.category)}
+                      </span>
 
                       <div className="grocery-item-info">
                         <strong>{item.name}</strong>
@@ -192,6 +204,8 @@ function GroceryList({
                               className="grocery-icon-button"
                               aria-label={t('Edit {name}', { name: item.name })}
                               onClick={() =>
+                                // Edit the stored record (raw quantity text), not the
+                                // display item, whose quantity has been reformatted.
                                 setModalItem(
                                   customItems.find((custom) => custom.id === item.customId) ?? null
                                 )

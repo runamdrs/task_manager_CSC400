@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
 
-/** Popup for adding or editing a grocery item the user enters themselves. */
+/**
+ * Popup for adding or editing a grocery item the user enters themselves.
+ * `item` is the stored custom item when editing, or null when adding. Only
+ * collects and trims the values; GroceryList/App.jsx do the saving.
+ */
 function CustomGroceryModal({ item, onSave, onClose }) {
   const { t } = useTranslation();
   const [name, setName] = useState(item?.name ?? '');
@@ -9,6 +13,8 @@ function CustomGroceryModal({ item, onSave, onClose }) {
   const [error, setError] = useState('');
   const nameInputRef = useRef(null);
 
+  // While open: focus the name field, stop the page behind from scrolling,
+  // and close on Escape. The cleanup restores the previous body overflow.
   useEffect(() => {
     nameInputRef.current?.focus();
     const previousOverflow = document.body.style.overflow;
@@ -39,6 +45,8 @@ function CustomGroceryModal({ item, onSave, onClose }) {
       className="mp-modal-backdrop"
       role="presentation"
       onMouseDown={(event) => {
+        // Close only when the press starts on the backdrop itself, so dragging
+        // a text selection out of the dialog does not close it.
         if (event.target === event.currentTarget) onClose();
       }}
     >
