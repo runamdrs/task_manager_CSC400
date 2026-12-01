@@ -12,6 +12,7 @@ import {
 } from '../utils/recipeMeal.js';
 import { readImageFile } from '../utils/readImageFile.js';
 import { estimateCalories } from '../utils/calorieEstimator.js';
+import SelectMenu from './SelectMenu.jsx';
 
 function createIngredient() {
   return { name: '', quantity: '' };
@@ -61,6 +62,7 @@ function MealFormModal({
   );
   // Image is a data URL (or recipe image URL), since there's no file server.
   const [image, setImage] = useState(meal?.image ?? initialRecipeMeal?.image ?? '');
+  const [imageFileName, setImageFileName] = useState('');
   const [error, setError] = useState('');
   const availableRecipes = recipes ?? [];
   const selectedRecipe = availableRecipes.find((item) => item.id === recipeId) ?? null;
@@ -133,8 +135,7 @@ function MealFormModal({
     );
   }
 
-  function handleRecipeSelection(event) {
-    const selectedId = event.target.value;
+  function handleRecipeSelection(selectedId) {
     setRecipeId(selectedId);
     const recipe = availableRecipes.find((item) => item.id === selectedId);
     setEstimate(null);
@@ -166,16 +167,21 @@ function MealFormModal({
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       setError(t('Choose an image file.'));
+      setImageFileName('');
       input.value = '';
       return;
     }
 
+    setImageFileName(file.name);
     readImageFile(file)
       .then((image) => {
         setImage(image);
         setError('');
       })
-      .catch(() => setError(t('The selected image could not be read.')));
+      .catch(() => {
+        setImageFileName('');
+        setError(t('The selected image could not be read.'));
+      });
     // Reset the input so choosing the same file again still fires onChange.
     input.value = '';
   }
@@ -262,16 +268,21 @@ function MealFormModal({
         <form className="mp-meal-form" noValidate onSubmit={handleSubmit}>
           <label className="mp-form-field">
             <span>{t('Choose a recipe')}</span>
-            <select value={recipeId} onChange={handleRecipeSelection}>
-              <option value="">{t('Custom meal')}</option>
-              {availableRecipes.length === 0 ? (
-                <option value="" disabled>{t('No recipes available yet')}</option>
-              ) : (
-                availableRecipes.map((recipe) => (
-                  <option value={recipe.id} key={recipe.id}>{recipe.title}</option>
-                ))
-              )}
-            </select>
+            <SelectMenu
+              className="mp-select"
+              id="meal-recipe-select"
+              value={recipeId}
+              onChange={handleRecipeSelection}
+              options={[
+                { value: '', label: t('Custom meal') },
+                ...(availableRecipes.length === 0
+                  ? [{ value: '', label: t('No recipes available yet'), disabled: true }]
+                  : availableRecipes.map((recipe) => ({
+                      value: recipe.id,
+                      label: recipe.title,
+                    }))),
+              ]}
+            />
             <span className="mp-field-hint">
               {t('Selecting a recipe fills in its name, ingredients, prep time, and image.')}
             </span>
@@ -301,14 +312,17 @@ function MealFormModal({
             </label>
             <label className="mp-form-field">
               <span>{t('Meal category')} <span className="mp-required">*</span></span>
-              <select
+              <SelectMenu
+                className="mp-select"
+                id="meal-category-select"
                 value={category}
-                onChange={(event) => setCategory(event.target.value)}
+                onChange={setCategory}
                 required
-              >
-                <option value="">{t('Choose a category')}</option>
-                {MEAL_CATEGORIES.map((item) => <option key={item} value={item}>{t(item)}</option>)}
-              </select>
+                options={[
+                  { value: '', label: t('Choose a category') },
+                  ...MEAL_CATEGORIES.map((item) => ({ value: item, label: t(item) })),
+                ]}
+              />
             </label>
           </div>
 
@@ -449,10 +463,25 @@ function MealFormModal({
                 <span>{t('min')}</span>
               </div>
             </label>
-            <label className="mp-form-field">
+            <div className="mp-form-field">
               <span>{t('Food image')} <span className="mp-field-hint-inline">{t('(optional)')}</span></span>
-              <input type="file" accept="image/*" onChange={handleImageChange} />
-            </label>
+              <div className="mp-file-picker">
+                <input
+                  id="meal-image-file-input"
+                  className="mp-file-input"
+                  type="file"
+                  accept="image/*"
+                  aria-label={t('Food image')}
+                  onChange={handleImageChange}
+                />
+                <label className="mp-file-button" htmlFor="meal-image-file-input">
+                  {t('Choose file')}
+                </label>
+                <span className="mp-file-name" aria-live="polite">
+                  {imageFileName || t('No file selected')}
+                </span>
+              </div>
+            </div>
           </div>
 
           {image && (

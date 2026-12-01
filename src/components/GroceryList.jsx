@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from '../i18n/useTranslation.js';
+import { LOCALES } from '../i18n/translations.js';
 import CustomGroceryModal from './CustomGroceryModal.jsx';
 import { getFoodIcon } from '../utils/foodIcons.js';
+import { formatDateKey } from '../utils/dates.js';
 
 function PencilIcon() {
   return (
@@ -38,7 +40,8 @@ function GroceryList({
   onUpdateCustomItem,
   onDeleteCustomItem,
 }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const locale = LOCALES[language] ?? LOCALES.en;
   // null = closed, 'new' = adding, otherwise the stored custom item being edited.
   const [modalItem, setModalItem] = useState(null);
   const closeModal = useCallback(() => setModalItem(null), []);
@@ -191,7 +194,7 @@ function GroceryList({
                             >
                               {item.sources.map((source) => (
                                 <li key={`${source.mealId}-${source.category}`}>
-                                  {source.mealName} — {t(source.category)} ({source.date})
+                                  {source.mealName} — {t(source.category)} ({formatDateKey(source.date, locale)})
                                 </li>
                               ))}
                             </ul>

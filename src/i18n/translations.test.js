@@ -8,6 +8,10 @@ describe('translations', () => {
     expect(translate('de', 'Settings')).toBe('Einstellungen');
     expect(translate('es', 'Font')).toBe('Fuente');
     expect(translate('de', 'Font')).toBe('Schriftart');
+    expect(translate('es', 'Choose file')).toBe('Elegir archivo');
+    expect(translate('de', 'Choose file')).toBe('Datei auswählen');
+    expect(translate('es', 'No file selected')).toBe('Ningún archivo seleccionado');
+    expect(translate('de', 'No file selected')).toBe('Keine Datei ausgewählt');
   });
 
   it('keeps English as the default and falls back for untranslated text', () => {

@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import MealFormModal from './MealFormModal.jsx';
 import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
 import {
+  formatDateKey,
+  formatDateRange,
   fromDateKey,
   getWeekDateKeys,
   shiftDateKey,
@@ -14,21 +16,9 @@ import {
 import { LOCALES } from '../i18n/translations.js';
 import { useTranslation } from '../i18n/useTranslation.js';
 
-// Toolbar label; repeats the month/year only when the week crosses one.
+// Format the visible week range using the active language's date conventions.
 function formatWeekRange(start, end, locale) {
-  const startMonth = start.toLocaleDateString(locale, { month: 'long' });
-  const endMonth = end.toLocaleDateString(locale, { month: 'long' });
-  const startDay = start.getDate();
-  const endDay = end.getDate();
-  const year = end.getFullYear();
-
-  if (start.getFullYear() !== year) {
-    return `${startMonth} ${startDay}, ${start.getFullYear()} – ${endMonth} ${endDay}, ${year}`;
-  }
-  if (start.getMonth() !== end.getMonth()) {
-    return `${startMonth} ${startDay} – ${endMonth} ${endDay}, ${year}`;
-  }
-  return `${startMonth} ${startDay}–${endDay}, ${year}`;
+  return formatDateRange(toDateKey(start), toDateKey(end), locale);
 }
 
 function getWeekDates(dateKey, firstDayOfWeek, locale) {
@@ -397,11 +387,15 @@ function MealPlanner({
       <div className="mp-calendar-scroll" aria-label={t('Weekly meal calendar')}>
         <div className="mp-calendar-grid">
           {weekDates.map(({ weekday, date, dateKey }) => (
-            <section className="mp-day-column" key={dateKey} aria-label={`${weekday}, ${dateKey}`}>
+            <section
+              className="mp-day-column"
+              key={dateKey}
+              aria-label={`${weekday}, ${formatDateKey(dateKey, locale)}`}
+            >
               <header className="mp-day-header">
                 <span className="mp-day-name">{weekday.slice(0, 3)}</span>
                 <time className="mp-day-date" dateTime={dateKey}>
-                  {date.toLocaleDateString(locale, { month: 'short' })} {date.getDate()}
+                  {date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })}
                 </time>
               </header>
               <div className="mp-day-meals">
@@ -442,7 +436,7 @@ function MealPlanner({
                           aria-label={t('Add {category} for {weekday}, {date}', {
                             category: t(category).toLowerCase(),
                             weekday,
-                            date: dateKey,
+                            date: formatDateKey(dateKey, locale),
                           })}
                           onClick={() => openAddMeal(dateKey, category)}
                         >

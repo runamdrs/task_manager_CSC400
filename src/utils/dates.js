@@ -19,6 +19,17 @@ export function fromDateKey(dateKey) {
   return new Date(year, month - 1, day, 12);
 }
 
+export function formatDateKey(dateKey, locale = 'en-US') {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(fromDateKey(dateKey));
+}
+
+export function formatDateRange(startDateKey, endDateKey, locale = 'en-US') {
+  const formatter = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
+  const start = formatter.format(fromDateKey(startDateKey));
+  const end = formatter.format(fromDateKey(endDateKey));
+  return `${start} – ${end}`;
+}
+
 export function shiftDateKey(dateKey, days) {
   const date = fromDateKey(dateKey);
   date.setDate(date.getDate() + days);

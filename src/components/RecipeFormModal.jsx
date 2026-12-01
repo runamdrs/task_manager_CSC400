@@ -6,6 +6,7 @@ import { useTranslation } from '../i18n/useTranslation.js';
 import { MEAL_CATEGORIES } from '../constants/mealCategories.js';
 import { RECIPE_TAGS } from '../services/recipeStorage.js';
 import { readImageFile } from '../utils/readImageFile.js';
+import SelectMenu from './SelectMenu.jsx';
 
 /** Blank ingredient row; `amount` is free text like "2 cups". */
 function createIngredient() {
@@ -27,6 +28,7 @@ function RecipeFormModal({ onClose, onSave }) {
   const [tags, setTags] = useState([]);
   // Base64 data URL of the chosen image (there is no server to upload to).
   const [imageUrl, setImageUrl] = useState('');
+  const [imageFileName, setImageFileName] = useState('');
   // Validation/save messages. Most edits clear them so stale errors don't linger.
   const [errors, setErrors] = useState([]);
   const totalTime = (Number(prepMinutes) || 0) + (Number(cookMinutes) || 0);
@@ -72,15 +74,20 @@ function RecipeFormModal({ onClose, onSave }) {
     setErrors([]);
     if (!file.type.startsWith('image/')) {
       setErrors([t('Choose an image file.')]);
+      setImageFileName('');
       input.value = '';
       return;
     }
 
+    setImageFileName(file.name);
     // Reading is async; the input is cleared right away so picking the same file
     // again still fires onChange.
     readImageFile(file)
       .then(setImageUrl)
-      .catch(() => setErrors([t('The selected image could not be read.')]));
+      .catch(() => {
+        setImageFileName('');
+        setErrors([t('The selected image could not be read.')]);
+      });
     input.value = '';
   }
 
@@ -221,18 +228,23 @@ function RecipeFormModal({ onClose, onSave }) {
 
           <label className="mp-form-field">
             <span>{t('Meal category')} <span className="mp-required">*</span></span>
-            <select
+            <SelectMenu
+              className="mp-select"
+              id="recipe-meal-category-select"
               value={mealType}
-              onChange={(event) => {
-                setMealType(event.target.value);
+              onChange={(value) => {
+                setMealType(value);
                 setErrors([]);
               }}
-            >
-              <option value="">{t('Choose a category')}</option>
-              {MEAL_CATEGORIES.map((category) => (
-                <option key={category} value={category}>{t(category)}</option>
-              ))}
-            </select>
+              required
+              options={[
+                { value: '', label: t('Choose a category') },
+                ...MEAL_CATEGORIES.map((category) => ({
+                  value: category,
+                  label: t(category),
+                })),
+              ]}
+            />
           </label>
 
           <fieldset className="mp-ingredients-fieldset">
@@ -391,10 +403,25 @@ function RecipeFormModal({ onClose, onSave }) {
             </div>
           </fieldset>
 
-          <label className="mp-form-field">
+          <div className="mp-form-field">
             <span>{t('Food image')} <span className="mp-required">*</span></span>
-            <input type="file" accept="image/*" onChange={handleImageChange} />
-          </label>
+            <div className="mp-file-picker">
+              <input
+                id="recipe-image-file-input"
+                className="mp-file-input"
+                type="file"
+                accept="image/*"
+                aria-label={t('Food image')}
+                onChange={handleImageChange}
+              />
+              <label className="mp-file-button" htmlFor="recipe-image-file-input">
+                {t('Choose file')}
+              </label>
+              <span className="mp-file-name" aria-live="polite">
+                {imageFileName || t('No file selected')}
+              </span>
+            </div>
+          </div>
 
           {imageUrl && (
             <div className="mp-image-preview">

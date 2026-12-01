@@ -1,5 +1,6 @@
 import { useTranslation } from '../i18n/useTranslation.js';
 import { FONT_OPTIONS } from '../services/preferencesStorage.js';
+import SelectMenu from './SelectMenu.jsx';
 
 // Settings page: language, font, light/dark theme and first day of the week.
 // Controlled by App.jsx, which owns the values, saves them (languageStorage.js
@@ -162,16 +163,13 @@ function SettingsPage({
               </p>
             </div>
           </div>
-          <select
+          <SelectMenu
             id="language-preference"
             className="settings-select"
             value={language}
-            onChange={(event) => onLanguageChange(event.target.value)}
-          >
-            {LANGUAGE_OPTIONS.map(({ value, label }) => (
-              <option key={value} value={value}>{t(label)}</option>
-            ))}
-          </select>
+            onChange={onLanguageChange}
+            options={LANGUAGE_OPTIONS.map(({ value, label }) => ({ value, label: t(label) }))}
+          />
         </div>
 
         <div className="settings-row">
@@ -186,16 +184,16 @@ function SettingsPage({
               </p>
             </div>
           </div>
-          <select
+          <SelectMenu
             id="font-preference"
             className="settings-select"
             value={fontFamily}
-            onChange={(event) => onFontFamilyChange(event.target.value)}
-          >
-            {FONT_OPTIONS.map((value) => (
-              <option key={value} value={value}>{t(FONT_LABELS[value])}</option>
-            ))}
-          </select>
+            onChange={onFontFamilyChange}
+            options={FONT_OPTIONS.map((value) => ({
+              value,
+              label: t(FONT_LABELS[value]),
+            }))}
+          />
         </div>
 
         <div className="settings-row">
