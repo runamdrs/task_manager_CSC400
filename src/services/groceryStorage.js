@@ -2,9 +2,6 @@
 // come from planned meals are derived from meals and recipes (see
 // src/selectors/grocery.js), so they are never stored and cannot become
 // orphaned or duplicated.
-//
-// Provisional: the record format still needs to be confirmed with the Grocery
-// List owner. See SMARTPREP_FUTURE_FEATURES.md.
 
 const PURCHASES_STORAGE_KEY = 'smartprep-grocery-purchases';
 
